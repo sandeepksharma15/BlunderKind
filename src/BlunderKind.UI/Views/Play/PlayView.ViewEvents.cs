@@ -151,6 +151,7 @@ public sealed partial class PlayView
         SettingsPage.SaveAppearanceButton.Click += SaveAppearance_Click;
         SettingsPage.DownloadStockfishButton.Click += async (_, _) => await DownloadEngineAsync(ComputerEngine.StockfishId, "Stockfish");
         SettingsPage.DownloadBerserkButton.Click += async (_, _) => await DownloadEngineAsync(ComputerEngine.BerserkId, "Berserk");
+        SettingsPage.DownloadLeelaButton.Click += async (_, _) => await DownloadEngineAsync(ComputerEngine.LeelaId, "Leela Chess Zero");
         SettingsPage.CheckEnginesButton.Click += CheckEngines_Click;
         SettingsPage.AddEngineButton.Click += AddEngine_Click;
         SettingsPage.ExportBackupButton.Click += ExportBackup_Click;

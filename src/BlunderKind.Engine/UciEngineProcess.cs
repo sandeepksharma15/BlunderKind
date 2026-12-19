@@ -127,7 +127,8 @@ public sealed class UciEngineProcess : IAsyncDisposable
         IReadOnlyList<string>? searchMoves, CancellationToken cancellationToken, TimeSpan? moveTime)
     {
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(depth ?? 1);
-        string go = depth is int limit ? FormattableString.Invariant($"go depth {limit}") : "go infinite";
+        string go = depth is int limit ? FormattableString.Invariant($"go depth {limit}")
+            : moveTime.HasValue ? "go" : "go infinite";
         if (moveTime is { } maximum)
             go += FormattableString.Invariant($" movetime {(int)maximum.TotalMilliseconds}");
 

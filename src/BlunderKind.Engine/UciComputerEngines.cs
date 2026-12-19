@@ -18,7 +18,8 @@ public static class UciComputerEngines
 
     private static ComputerEngine Create(string id, string name, string path, string? fen)
         => new(id, name,
-            (moves, cancellationToken) => FindMoveAsync(path, fen, moves, cancellationToken),
+            (moves, cancellationToken) => FindMoveAsync(path, fen, moves,
+                moveTime: id == ComputerEngine.LeelaId ? TimeSpan.FromSeconds(2) : null, cancellationToken: cancellationToken),
             cancellationToken => ReadNameAsync(path, cancellationToken),
             id == ComputerEngine.StockfishId
                 ? (moves, skillLevel, cancellationToken) => FindMoveAsync(path, fen, moves, skillLevel: skillLevel, cancellationToken: cancellationToken)
@@ -147,10 +148,11 @@ public static class UciComputerEngines
         }, cancellationToken);
 
     private static Task<string> FindMoveAsync(string path, string? fen, IReadOnlyList<string> moves,
-        CancellationToken cancellationToken, int? skillLevel = null, int? targetElo = null)
+        int? skillLevel = null, int? targetElo = null, TimeSpan? moveTime = null, CancellationToken cancellationToken = default)
         => Task.Run(async () =>
         {
             await using UciEngineProcess engine = await UciEngineProcess.StartAsync(path, skillLevel, targetElo, 1, ChessPosition.HasChess960CastlingRights(fen), cancellationToken).ConfigureAwait(false);
-            return await engine.FindMoveAsync(fen, moves, skillLevel is null && targetElo is null ? 8 : 12, null, null, cancellationToken).ConfigureAwait(false);
+            int? depth = moveTime.HasValue ? null : skillLevel is null && targetElo is null ? 8 : 12;
+            return await engine.FindMoveAsync(fen, moves, depth, null, null, cancellationToken, moveTime).ConfigureAwait(false);
         }, cancellationToken);
 }

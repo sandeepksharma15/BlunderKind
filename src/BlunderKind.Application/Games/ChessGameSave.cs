@@ -19,6 +19,7 @@ public sealed record ComputerEngine(string Id, string Name, FindComputerMove Fin
 {
     public const string StockfishId = "stockfish";
     public const string BerserkId = "berserk";
+    public const string LeelaId = "lc0";
 
     public FindTimedComputerMove? FindTimedMove { get; init; }
     public Func<string, ComputerEngine>? FromPosition { get; init; }

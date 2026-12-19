@@ -3,13 +3,16 @@ using System.Runtime.InteropServices;
 using System.Runtime.Intrinsics.X86;
 using System.Security.Cryptography;
 using System.Text.Json;
+using System.Text.RegularExpressions;
 using BlunderKind.Application;
 using BlunderKind.Engine;
 
 namespace BlunderKind.Desktop;
 
-internal sealed class UciEngineInstaller(string directory)
+internal sealed partial class UciEngineInstaller(string directory)
 {
+    #region Fields
+
     private const long _maximumDownloadSize = 250_000_000;
     private static readonly HttpClient _client = new()
     {
@@ -20,10 +23,19 @@ internal sealed class UciEngineInstaller(string directory)
     [
         new(ComputerEngine.StockfishId, "Stockfish", "official-stockfish/Stockfish", "sf_", Architecture.X64, "stockfish-windows-x86-64-universal"),
         new(ComputerEngine.StockfishId, "Stockfish", "official-stockfish/Stockfish", "sf_", Architecture.Arm64, "stockfish-windows-arm64-universal"),
-        new(ComputerEngine.BerserkId, "Berserk", "jhonnold/berserk", "", Architecture.X64, null)
+        new(ComputerEngine.BerserkId, "Berserk", "jhonnold/berserk", "", Architecture.X64, null),
+        new(ComputerEngine.LeelaId, "Leela Chess Zero", "LeelaChessZero/lc0", "v", Architecture.X64, "windows-cpu-dnnl")
     ];
 
+    #endregion
+
+    #region Properties
+
     public IReadOnlyList<string> DownloadableIds => [.. _packages.Where(IsCompatible).Select(package => package.Id)];
+
+    #endregion
+
+    #region Methods
 
     public IEnumerable<ComputerEngine> Read()
     {
@@ -61,29 +73,28 @@ internal sealed class UciEngineInstaller(string directory)
             try
             {
                 await DownloadAsync(asset, download, progress, token).ConfigureAwait(false);
-                if (package.ArchiveName is { } archiveName)
-                {
-                    using ZipArchive archive = ZipFile.OpenRead(download);
-                    ZipArchiveEntry entry = archive.GetEntry($"stockfish/{archiveName}.exe")
-                        ?? throw new InvalidDataException("The engine archive is missing its Windows executable.");
-                    if (entry.Length is <= 0 or > _maximumDownloadSize)
-                        throw new InvalidDataException("The extracted executable has an invalid size.");
-                    await using Stream input = entry.Open();
-                    await using FileStream output = new(executable, FileMode.CreateNew);
-                    await input.CopyToAsync(output, token).ConfigureAwait(false);
-                }
+                if (package.ArchiveName is not null)
+                    await ExtractAsync(package, download, staging, executable, token).ConfigureAwait(false);
 
                 await using (UciEngineProcess engine = await UciEngineProcess.StartAsync(executable, null, null, 1, token).ConfigureAwait(false))
                 {
-                    if (!engine.Name.StartsWith($"{package.Name} ", StringComparison.OrdinalIgnoreCase))
+                    string expectedName = package.Id == ComputerEngine.LeelaId ? "Lc0" : package.Name;
+                    if (!engine.Name.StartsWith($"{expectedName} ", StringComparison.OrdinalIgnoreCase))
                         throw new InvalidDataException("The executable reported an unexpected UCI engine name.");
 
                     await engine.FindMoveAsync([], 2, null, null, token).ConfigureAwait(false);
                 }
 
                 token.ThrowIfCancellationRequested();
-                Directory.CreateDirectory(installed);
-                await PublishAsync(executable, Path.Combine(installed, executableName), token).ConfigureAwait(false);
+                if (package.Id == ComputerEngine.LeelaId)
+                {
+                    await PublishAsync(package, staging, installed, token).ConfigureAwait(false);
+                }
+                else
+                {
+                    Directory.CreateDirectory(installed);
+                    await PublishAsync(package, executable, Path.Combine(installed, executableName), token).ConfigureAwait(false);
+                }
             }
             finally
             {
@@ -100,17 +111,73 @@ internal sealed class UciEngineInstaller(string directory)
         }
     }
 
-    private static async Task PublishAsync(string source, string destination, CancellationToken cancellationToken)
+    private static async Task ExtractAsync(Package package, string archivePath, string staging, string executable,
+        CancellationToken cancellationToken)
     {
+        using ZipArchive archive = ZipFile.OpenRead(archivePath);
+        if (package.Id != ComputerEngine.LeelaId)
+        {
+            ZipArchiveEntry entry = archive.GetEntry($"stockfish/{package.ArchiveName}.exe")
+                ?? throw new InvalidDataException("The engine archive is missing its Windows executable.");
+            await ExtractEntryAsync(entry, executable, cancellationToken).ConfigureAwait(false);
+            return;
+        }
+
+        long payloadSize = 0;
+        foreach (ZipArchiveEntry entry in archive.Entries)
+        {
+            string name = entry.FullName;
+            if (name != entry.Name || !IsLeelaPackageFile(name))
+                continue;
+
+            if (entry.Length > _maximumDownloadSize - payloadSize)
+                throw new InvalidDataException("The extracted engine package is too large.");
+
+            await ExtractEntryAsync(entry, Path.Combine(staging, name), cancellationToken).ConfigureAwait(false);
+            payloadSize += entry.Length;
+        }
+
+        if (!IsInstalled(package, executable))
+            throw new InvalidDataException("The Leela package is missing its executable, CPU backend, or default weights.");
+    }
+
+    private static async Task ExtractEntryAsync(ZipArchiveEntry entry, string destination, CancellationToken cancellationToken)
+    {
+        if (entry.Length is <= 0 or > _maximumDownloadSize)
+            throw new InvalidDataException("An engine package entry has an invalid size.");
+
+        await using Stream input = entry.Open();
+        await using FileStream output = new(destination, FileMode.CreateNew);
+        await input.CopyToAsync(output, cancellationToken).ConfigureAwait(false);
+    }
+
+    private static bool IsLeelaPackageFile(string name)
+        => name is "lc0.exe" or "COPYING" or "DNNL-LICENSE" or "DNNL-THIRD-PARTY-PROGRAMS" or "mimalloc-LICENSE" or "mimalloc-readme.md"
+            || LeelaWeights().IsMatch(name) || LeelaLibrary().IsMatch(name);
+
+    [GeneratedRegex(@"^[a-zA-Z0-9][a-zA-Z0-9._-]*\.pb\.gz\z", RegexOptions.CultureInvariant)]
+    private static partial Regex LeelaWeights();
+
+    [GeneratedRegex(@"^[a-zA-Z0-9][a-zA-Z0-9._-]*\.dll\z", RegexOptions.CultureInvariant)]
+    private static partial Regex LeelaLibrary();
+
+    private static async Task PublishAsync(Package package, string source, string destination, CancellationToken cancellationToken)
+    {
+        bool hasCompanionFiles = package.Id == ComputerEngine.LeelaId;
+        string executable = hasCompanionFiles ? Path.Combine(destination, $"{package.Id}.exe") : destination;
         for (int attempt = 0; ; attempt++)
         {
             cancellationToken.ThrowIfCancellationRequested();
             try
             {
-                File.Move(source, destination);
+                if (hasCompanionFiles)
+                    Directory.Move(source, destination);
+                else
+                    File.Move(source, destination);
+
                 return;
             }
-            catch (IOException) when (File.Exists(destination))
+            catch (IOException) when (IsInstalled(package, executable))
             {
                 // Another app instance published the same compatible release.
                 return;
@@ -127,10 +194,10 @@ internal sealed class UciEngineInstaller(string directory)
     {
         try
         {
-            if (isDirectory)
-                Directory.Delete(path, recursive: true);
-            else
+            if (!isDirectory)
                 File.Delete(path);
+            else if (Directory.Exists(path))
+                Directory.Delete(path, recursive: true);
         }
         catch (Exception error) when (error is IOException or UnauthorizedAccessException)
         {
@@ -151,7 +218,7 @@ internal sealed class UciEngineInstaller(string directory)
         {
             string? executable = Directory.EnumerateDirectories(root)
                 .Select(path => (Path: Path.Combine(path, $"{package.Id}.exe"), Version: ParseVersion(Path.GetFileName(path))))
-                .Where(entry => entry.Version is not null && File.Exists(entry.Path))
+                .Where(entry => entry.Version is not null && IsInstalled(package, entry.Path))
                 .OrderByDescending(entry => entry.Version)
                 .Select(entry => entry.Path)
                 .FirstOrDefault();
@@ -161,6 +228,19 @@ internal sealed class UciEngineInstaller(string directory)
 
         string legacy = Path.Combine(directory, package.Id, $"{package.Id}.exe");
         return package is { Id: ComputerEngine.StockfishId, Architecture: Architecture.X64 } && File.Exists(legacy) ? legacy : null;
+    }
+
+    private static bool IsInstalled(Package package, string executable)
+    {
+        if (!File.Exists(executable))
+            return false;
+
+        if (package.Id != ComputerEngine.LeelaId)
+            return true;
+
+        string root = Path.GetDirectoryName(executable)!;
+        return File.Exists(Path.Combine(root, "dnnl.dll"))
+            && Directory.EnumerateFiles(root, "*.pb.gz").Any(path => LeelaWeights().IsMatch(Path.GetFileName(path)));
     }
 
     private static Version? ParseVersion(string? value)
@@ -182,7 +262,12 @@ internal sealed class UciEngineInstaller(string directory)
         if (version is null || payload.GetProperty("prerelease").GetBoolean() || payload.GetProperty("draft").GetBoolean())
             throw new InvalidDataException("The publisher did not return a supported stable engine release.");
 
-        string fileName = package.ArchiveName is { } archiveName ? $"{archiveName}.zip" : $"berserk-{tag}-x86-64.exe";
+        string fileName = package.Id switch
+        {
+            ComputerEngine.LeelaId => $"lc0-{tag}-{package.ArchiveName}.zip",
+            ComputerEngine.StockfishId => $"{package.ArchiveName}.zip",
+            _ => $"berserk-{tag}-x86-64.exe"
+        };
         foreach (JsonElement asset in payload.GetProperty("assets").EnumerateArray())
         {
             if (asset.GetProperty("name").GetString() != fileName)
@@ -229,6 +314,8 @@ internal sealed class UciEngineInstaller(string directory)
         if (download.Length != asset.Size || !hash.AsSpan().SequenceEqual(asset.Hash))
             throw new InvalidDataException("The engine download did not match the publisher's checksum.");
     }
+
+    #endregion
 
     private sealed record Package(string Id, string Name, string Repository, string TagPrefix, Architecture Architecture, string? ArchiveName);
 

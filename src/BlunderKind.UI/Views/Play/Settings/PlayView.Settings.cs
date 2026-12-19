@@ -64,13 +64,14 @@ public sealed partial class PlayView
     private void RefreshEngineSettings()
     {
         string[] otherEngines = [.. Model.Engines
-            .Where(engine => engine.Id is not (ComputerEngine.StockfishId or ComputerEngine.BerserkId))
+            .Where(engine => engine.Id is not (ComputerEngine.StockfishId or ComputerEngine.BerserkId or ComputerEngine.LeelaId))
             .Select(engine => engine.Name)];
         SettingsPage.EngineAvailability.IsVisible = otherEngines.Length > 0;
         SettingsPage.EngineAvailability.Text = Translate("EngineCatalogOtherEngines", string.Join(", ", otherEngines));
         bool busy = _checkingEngines is not null || _downloadingEngine is not null || _addingEngine is not null;
         RefreshEngineCard(ComputerEngine.StockfishId, "Stockfish", SettingsPage.DownloadStockfishButton, SettingsPage.StockfishStatus, busy);
         RefreshEngineCard(ComputerEngine.BerserkId, "Berserk", SettingsPage.DownloadBerserkButton, SettingsPage.BerserkStatus, busy);
+        RefreshEngineCard(ComputerEngine.LeelaId, "Leela Chess Zero", SettingsPage.DownloadLeelaButton, SettingsPage.LeelaStatus, busy);
         SettingsPage.CheckEnginesButton.IsEnabled = !busy;
         SettingsPage.AddEngineButton.IsVisible = Model.CanAddEngine;
         SettingsPage.AddEngineButton.IsEnabled = !busy;
@@ -90,7 +91,7 @@ public sealed partial class PlayView
         bool canInstall = Model.CanInstallEngine(id);
         bool downloading = _downloadEngineId == id;
         string state = available ? OperatingSystem.IsAndroid() ? "EngineCatalogBundled" : "EngineCatalogReady"
-            : OperatingSystem.IsAndroid() ? "EngineCatalogNotBundled"
+            : OperatingSystem.IsAndroid() && id != ComputerEngine.LeelaId ? "EngineCatalogNotBundled"
             : canInstall ? "EngineCatalogNotInstalled" : "EngineCatalogUnavailable";
         status.Text = Translate(state);
         action.IsVisible = canInstall;
@@ -432,9 +433,15 @@ public sealed partial class PlayView
         SettingsPage.EngineUpdateMessage.Text = Translate("EngineCheckingReleases");
         try
         {
-            string[] results = await Task.WhenAll(
+            List<Task<string>> checks =
+            [
                 EngineRelease.Stockfish.CheckAsync(Model.FindEngine(ComputerEngine.StockfishId), check.Token),
-                EngineRelease.Berserk.CheckAsync(Model.FindEngine(ComputerEngine.BerserkId), check.Token));
+                EngineRelease.Berserk.CheckAsync(Model.FindEngine(ComputerEngine.BerserkId), check.Token)
+            ];
+            if (Model.CanInstallEngine(ComputerEngine.LeelaId))
+                checks.Add(EngineRelease.Leela.CheckAsync(Model.FindEngine(ComputerEngine.LeelaId), check.Token));
+
+            string[] results = await Task.WhenAll(checks);
             SettingsPage.EngineUpdateMessage.Text = string.Join(Environment.NewLine, results);
         }
         catch (OperationCanceledException) when (check.IsCancellationRequested)

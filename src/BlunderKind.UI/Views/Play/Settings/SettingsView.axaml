@@ -99,6 +99,18 @@
                             </WrapPanel>
                         </StackPanel>
                     </Border>
+                    <Border Background="#30313F" BorderBrush="#76627D" BorderThickness="1" CornerRadius="10" Padding="12">
+                        <StackPanel Spacing="8">
+                            <TextBlock Text="Leela Chess Zero" FontSize="18" FontWeight="SemiBold" />
+                            <TextBlock Text="{local:Localized EngineCatalogLeela}" Foreground="#D3C2D4" FontSize="13" TextWrapping="Wrap" />
+                            <WrapPanel ItemSpacing="10" LineSpacing="6">
+                                <Button x:Name="DownloadLeelaButton" Classes="tool primary" IsVisible="False"
+                                        AutomationProperties.AutomationId="download-lc0" />
+                                <TextBlock x:Name="LeelaStatus" Foreground="#F2D3A7" VerticalAlignment="Center" TextWrapping="Wrap"
+                                           AutomationProperties.AutomationId="status-lc0" />
+                            </WrapPanel>
+                        </StackPanel>
+                    </Border>
                     <ProgressBar x:Name="EngineDownloadProgress" IsVisible="False" Height="5" />
                     <TextBlock x:Name="EngineUpdateMessage" TextWrapping="Wrap" IsVisible="False"
                                AutomationProperties.AutomationId="engine-update-status" AutomationProperties.LiveSetting="Polite" />

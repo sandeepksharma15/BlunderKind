@@ -14,6 +14,7 @@ internal sealed record EngineRelease(string Name, string Repository, string TagP
 
     public static readonly EngineRelease Stockfish = new("Stockfish", "official-stockfish/Stockfish", "sf_");
     public static readonly EngineRelease Berserk = new("Berserk", "jhonnold/berserk", "");
+    public static readonly EngineRelease Leela = new("Leela Chess Zero", "LeelaChessZero/lc0", "v");
 
     public async Task<string> CheckAsync(ComputerEngine? installed, CancellationToken cancellationToken)
     {
@@ -44,7 +45,7 @@ internal sealed record EngineRelease(string Name, string Repository, string TagP
 
         string releaseName = latest.StartsWith(TagPrefix, StringComparison.Ordinal) ? latest[TagPrefix.Length..] : latest;
         string? currentVersion = current?.Split(' ', StringSplitOptions.RemoveEmptyEntries).ElementAtOrDefault(1);
-        Version? actualVersion = ParseVersion(currentVersion);
+        Version? actualVersion = ParseVersion(currentVersion?.TrimStart('v'));
         Version? releaseVersion = ParseVersion(releaseName);
         string message = (actualVersion, releaseVersion) switch
         {

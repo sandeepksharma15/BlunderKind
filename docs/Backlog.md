@@ -12,7 +12,7 @@
 | Platform verification | Retest Orca after the Linux accessibility bridge reports focus for controls that have not been inspected and emits live-region announcements. Verify spoken square names, turn changes, and last moves with NVDA, TalkBack, and VoiceOver on installed builds. [Linux findings](UX.md#screen-reader-verification) |
 | Pilot proposed | Optional automatic cross-device sync. Validate a player-configured WebDAV collection and concurrent study and progress edits on two devices. File-based transfer is available under Settings. [Sync design](SyncDesign.md) |
 | Depends on rating calibration | FIDE reference estimates and additional time-control pools. Gather held-out human results under matched conditions before adding either display. [Calibration criteria](RatingSystem.md#calibration-and-display) |
-| Benchmark proposed | Human-trained opponents. Compare a local Maia-3 UCI engine and a Maia-2 candidate with Stockfish before choosing an integration. [Benchmark design](EngineStrategy.md#human-trained-opponents) |
+| Desktop benchmark next | Human-trained opponents. Maia-3 5M passed a standalone Windows CPU and offline UCI smoke test. Measure match behavior and runtime costs against Stockfish and the Maia-2 candidate before an opt-in Practice pilot. [Benchmark design](EngineStrategy.md#human-trained-opponents) |
 | Later | Expand the custom personality editor with individual tendencies for attack, risk, positional play, open versus closed positions, and exchanges. The current editor selects an established playing style. |
 | Calibration | Measure the 500–2200 roster against reference opponents and human play. Adjust its suggested Elo and move selection based on results. |
 | Under consideration | More variants and a 3D board |

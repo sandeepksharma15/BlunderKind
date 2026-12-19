@@ -2140,4 +2140,7 @@ The engine is unavailable.</value>
   <data name="EngineCatalogOtherEngines" xml:space="preserve">
     <value>Other installed engines · {0}</value>
   </data>
+  <data name="EngineCatalogLeela" xml:space="preserve">
+    <value>Neural-network opponent for Windows x64. Includes weights and runs on the CPU.</value>
+  </data>
 </root>

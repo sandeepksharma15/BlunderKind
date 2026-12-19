@@ -2140,4 +2140,7 @@ El motor no está disponible.</value>
   <data name="EngineCatalogOtherEngines" xml:space="preserve">
     <value>Otros motores instalados · {0}</value>
   </data>
+  <data name="EngineCatalogLeela" xml:space="preserve">
+    <value>Rival de red neuronal para Windows x64. Incluye los pesos y se ejecuta en la CPU.</value>
+  </data>
 </root>
