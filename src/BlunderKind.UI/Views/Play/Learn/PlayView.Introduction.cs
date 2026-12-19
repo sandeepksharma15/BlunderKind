@@ -155,7 +155,7 @@ public sealed partial class PlayView
             return;
 
         _checkingEngines?.Cancel();
-        _downloadingStockfish?.Cancel();
+        _downloadingEngine?.Cancel();
         Model.OpenIntroduction();
     }
 

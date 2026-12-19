@@ -1,3 +1,4 @@
+using Avalonia.Automation;
 using Avalonia.Controls;
 using Avalonia.Interactivity;
 using Avalonia.Media;
@@ -34,13 +35,19 @@ public sealed partial class PlayView
     private PieceTheme? _pieceTheme;
     private bool _savingAppearance;
     private CancellationTokenSource? _checkingEngines;
-    private CancellationTokenSource? _downloadingStockfish;
+    private CancellationTokenSource? _downloadingEngine;
+    private string? _downloadEngineId;
     private CancellationTokenSource? _addingEngine;
 
     private ThemeCatalog Themes => _themes ??= ThemeCatalog.Load();
 
     private void ConfigureSettings()
     {
+        SettingsPage.EngineUpdateMessage.PropertyChanged += (_, args) =>
+        {
+            if (args.Property == TextBlock.TextProperty)
+                SettingsPage.EngineUpdateMessage.IsVisible = !string.IsNullOrWhiteSpace(SettingsPage.EngineUpdateMessage.Text);
+        };
         SettingsPage.BoardThemeChoice.ItemsSource = Themes.Boards;
         SettingsPage.PieceThemeChoice.ItemsSource = Themes.PieceSets;
         SettingsPage.LastMoveIndicatorChoice.ItemsSource = _lastMoveIndicatorOptions;
@@ -56,23 +63,41 @@ public sealed partial class PlayView
 
     private void RefreshEngineSettings()
     {
-        SettingsPage.EngineAvailability.Text = Model.Engines.Count == 0 ? Translate("NoEnginesAreInstalled")
-            : Translate("EnginesAvailable", string.Join(", ", Model.Engines.Select(engine => engine.Name)));
-        SettingsPage.DownloadStockfishButton.IsVisible = Model.CanInstallStockfish || _downloadingStockfish is not null;
-        SettingsPage.DownloadStockfishButton.Content = _downloadingStockfish is null ? Translate("DownloadStockfish") : Translate("CancelDownload");
-        SettingsPage.DownloadStockfishButton.IsEnabled = _checkingEngines is null && _addingEngine is null;
-        SettingsPage.CheckEnginesButton.IsEnabled = _checkingEngines is null && _downloadingStockfish is null && _addingEngine is null;
+        string[] otherEngines = [.. Model.Engines
+            .Where(engine => engine.Id is not (ComputerEngine.StockfishId or ComputerEngine.BerserkId))
+            .Select(engine => engine.Name)];
+        SettingsPage.EngineAvailability.IsVisible = otherEngines.Length > 0;
+        SettingsPage.EngineAvailability.Text = Translate("EngineCatalogOtherEngines", string.Join(", ", otherEngines));
+        bool busy = _checkingEngines is not null || _downloadingEngine is not null || _addingEngine is not null;
+        RefreshEngineCard(ComputerEngine.StockfishId, "Stockfish", SettingsPage.DownloadStockfishButton, SettingsPage.StockfishStatus, busy);
+        RefreshEngineCard(ComputerEngine.BerserkId, "Berserk", SettingsPage.DownloadBerserkButton, SettingsPage.BerserkStatus, busy);
+        SettingsPage.CheckEnginesButton.IsEnabled = !busy;
         SettingsPage.AddEngineButton.IsVisible = Model.CanAddEngine;
-        SettingsPage.AddEngineButton.IsEnabled = SettingsPage.CheckEnginesButton.IsEnabled;
+        SettingsPage.AddEngineButton.IsEnabled = !busy;
         SettingsPage.EngineExecutablePath.IsVisible = Model.CanAddEngine && OperatingSystem.IsLinux();
-        SettingsPage.EngineExecutablePath.IsEnabled = SettingsPage.AddEngineButton.IsEnabled;
+        SettingsPage.EngineExecutablePath.IsEnabled = !busy;
         SettingsPage.AddEngineButton.Content = SettingsPage.EngineExecutablePath.IsVisible ? Translate("AddUCIEngine") : Translate("BrowseForUciEngine");
-        SettingsPage.GetBerserkLink.IsVisible = OperatingSystem.IsWindows() && Model.CanAddEngine && Model.FindEngine(ComputerEngine.BerserkId) is null;
         SettingsPage.EngineUpdateHelp.Text = OperatingSystem.IsAndroid()
-            ? Translate("EngineInstallAndroid")
-            : Model.CanInstallStockfish ? Translate("EngineInstallWindows")
-                : Model.CanAddEngine ? Translate("EngineInstallLocal")
-                : Translate("EngineInstallHelp");
+            ? Translate("EngineCatalogAndroid")
+            : Model.CanInstallEngine(ComputerEngine.StockfishId) || Model.CanInstallEngine(ComputerEngine.BerserkId)
+                ? Translate("EngineCatalogWindows")
+                : Model.CanAddEngine ? Translate("EngineInstallLocal") : Translate("EngineInstallHelp");
+    }
+
+    private void RefreshEngineCard(string id, string name, Button action, TextBlock status, bool busy)
+    {
+        bool available = Model.FindEngine(id) is not null;
+        bool canInstall = Model.CanInstallEngine(id);
+        bool downloading = _downloadEngineId == id;
+        string state = available ? OperatingSystem.IsAndroid() ? "EngineCatalogBundled" : "EngineCatalogReady"
+            : OperatingSystem.IsAndroid() ? "EngineCatalogNotBundled"
+            : canInstall ? "EngineCatalogNotInstalled" : "EngineCatalogUnavailable";
+        status.Text = Translate(state);
+        action.IsVisible = canInstall;
+        action.IsEnabled = !busy || downloading;
+        string command = downloading ? "CancelDownload" : available ? "EngineCatalogGetLatest" : "EngineCatalogDownload";
+        action.Content = Translate(command);
+        AutomationProperties.SetName(action, downloading ? Translate(command) : $"{Translate(command)} · {name}");
     }
 
     private void ApplyAppearance()
@@ -173,7 +198,7 @@ public sealed partial class PlayView
         Dispatcher.UIThread.Post(() =>
         {
             if (Model.IsSettingsOpen)
-                (SettingsPage.DownloadStockfishButton.IsVisible ? SettingsPage.DownloadStockfishButton : SettingsPage.CheckEnginesButton).BringIntoView();
+                SettingsPage.EngineSettings.BringIntoView();
         }, DispatcherPriority.Background);
     }
 
@@ -230,7 +255,7 @@ public sealed partial class PlayView
             return;
 
         _checkingEngines?.Cancel();
-        _downloadingStockfish?.Cancel();
+        _downloadingEngine?.Cancel();
         _addingEngine?.Cancel();
         Model.SetSettingsOpen(false);
         (Model.IsHome ? HomePage.HomeSettingsButton : Header.SettingsButton).Focus();
@@ -343,38 +368,50 @@ public sealed partial class PlayView
         }
     }
 
-    private async void DownloadStockfish_Click(object? sender, RoutedEventArgs e)
+    private async Task DownloadEngineAsync(string id, string name)
     {
-        if (_downloadingStockfish is { } activeDownload)
+        if (_downloadingEngine is { } activeDownload)
         {
-            activeDownload.Cancel();
+            if (_downloadEngineId == id)
+                activeDownload.Cancel();
+
             return;
         }
 
-        if (!Model.CanInstallStockfish || _checkingEngines is not null)
+        if (!Model.CanInstallEngine(id) || _checkingEngines is not null || _addingEngine is not null)
             return;
 
         using CancellationTokenSource download = new();
-        _downloadingStockfish = download;
+        _downloadingEngine = download;
+        _downloadEngineId = id;
+        SettingsPage.EngineDownloadProgress.Value = 0;
+        SettingsPage.EngineDownloadProgress.IsVisible = true;
+        Progress<int> progress = new(percent =>
+        {
+            if (_downloadingEngine == download)
+                SettingsPage.EngineDownloadProgress.Value = percent;
+        });
         RefreshEngineSettings();
-        SettingsPage.EngineUpdateMessage.Text = Translate("StockfishDownloadProgress");
+        SettingsPage.EngineUpdateMessage.Text = Translate("EngineCatalogDownloading", name);
         try
         {
-            await Model.InstallStockfishAsync(download.Token);
-            SettingsPage.EngineUpdateMessage.Text = Translate("StockfishDownloadComplete");
+            await Model.InstallEngineAsync(id, progress, download.Token);
+            SettingsPage.EngineUpdateMessage.Text = Translate("EngineReady", name);
         }
         catch (OperationCanceledException) when (download.IsCancellationRequested)
         {
-            SettingsPage.EngineUpdateMessage.Text = Translate("StockfishDownloadCancelled");
+            SettingsPage.EngineUpdateMessage.Text = Translate("EngineCatalogCancelled", name);
         }
         catch (Exception error)
         {
             System.Diagnostics.Trace.TraceError(error.ToString());
-            SettingsPage.EngineUpdateMessage.Text = Translate("StockfishInstallFailed");
+            SettingsPage.EngineUpdateMessage.Text = Translate("EngineCatalogInstallFailed", name);
         }
         finally
         {
-            _downloadingStockfish = null;
+            _downloadingEngine = null;
+            _downloadEngineId = null;
+            SettingsPage.EngineDownloadProgress.IsVisible = false;
             RefreshEngineSettings();
         }
     }
@@ -386,7 +423,7 @@ public sealed partial class PlayView
 
     private async void CheckEngines_Click(object? sender, RoutedEventArgs e)
     {
-        if (_checkingEngines is not null || _downloadingStockfish is not null)
+        if (_checkingEngines is not null || _downloadingEngine is not null)
             return;
 
         using CancellationTokenSource check = new();

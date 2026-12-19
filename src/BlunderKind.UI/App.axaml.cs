@@ -13,10 +13,11 @@ public sealed partial class App : Avalonia.Application
 
     public void ConfigureGame(Func<IChessGame> createGame, Func<string, IChessGame> loadPosition,
         IChessGameStore store, IReadOnlyList<ComputerEngine> engines,
-        Func<CancellationToken, Task<ComputerEngine>>? installStockfish = null,
         Func<string, CancellationToken, Task<ComputerEngine>>? registerEngine = null,
-        Action<string>? playSound = null)
-        => _play = new PlayBoardViewModel(createGame, loadPosition, store, engines, installStockfish, registerEngine, playSound);
+        Action<string>? playSound = null,
+        Func<string, IProgress<int>, CancellationToken, Task<ComputerEngine>>? installEngine = null,
+        IReadOnlyList<string>? downloadableEngines = null)
+        => _play = new PlayBoardViewModel(createGame, loadPosition, store, engines, registerEngine, playSound, installEngine, downloadableEngines);
 
     public void ActivateGame() => _play?.Activate();
 

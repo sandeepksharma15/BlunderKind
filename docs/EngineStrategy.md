@@ -2,6 +2,10 @@
 
 Stockfish is the default computer opponent on Windows and Android and the first engine for analysis. Berserk is available alongside Stockfish for computer-vs-computer matches in engine-enabled packages. Use a UCI boundary so the game session understands chess positions and engine results while the host owns platform packaging and execution.
 
+On Windows, Settings uses a curated GitHub release catalog. It offers Stockfish for x64 and ARM64 and Berserk for x64 with POPCNT. Packages are checked against the official release size and SHA-256 digest, then tested with a UCI search before activation. The per-user root defaults to `%LOCALAPPDATA%\BlunderKind\engines`. Versioned binaries preserve the previous installation during a failed or canceled update. Catalog engines reappear in New Game after relaunch without a network connection. Existing local UCI executables can still be added through Settings.
+
+Android loads engine executables packaged as native libraries in the APK for the device ABI. [Android restricts execution from writable app storage](https://developer.android.com/about/versions/10/behavior-changes-10#execute-permission), so its Settings page reports packaged engine availability and includes a release check.
+
 On iOS, the built-in BlunderKind opponent runs in the app process. It replays move history through the shared chess rules and searches up to three plies using material and central activity. A cancellation token and a short search budget limit each turn. The game session adjudicates the actual match and persists the engine ID.
 
 ## Integration and validation

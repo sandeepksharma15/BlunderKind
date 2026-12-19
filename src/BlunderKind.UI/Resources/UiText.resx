@@ -2092,4 +2092,52 @@ The engine is unavailable.</value>
   <data name="ClassicalTournamentDetails" xml:space="preserve">
     <value>90 min for 40 moves, then add 30 min. A 30-second increment starts on move 41.</value>
   </data>
+  <data name="EngineCatalogStockfish" xml:space="preserve">
+    <value>For computer opponents, coaching and game analysis.</value>
+  </data>
+  <data name="EngineCatalogBerserk" xml:space="preserve">
+    <value>An alternative engine for computer games and engine matches.</value>
+  </data>
+  <data name="EngineCatalogWindows" xml:space="preserve">
+    <value>Official UCI releases are saved in the BlunderKind engines folder and appear in New Game after installation.</value>
+  </data>
+  <data name="EngineCatalogBundled" xml:space="preserve">
+    <value>Included in this app</value>
+  </data>
+  <data name="EngineCatalogNotBundled" xml:space="preserve">
+    <value>Requires an app build with this engine</value>
+  </data>
+  <data name="EngineCatalogReady" xml:space="preserve">
+    <value>Ready to play</value>
+  </data>
+  <data name="EngineCatalogNotInstalled" xml:space="preserve">
+    <value>Not installed</value>
+  </data>
+  <data name="EngineCatalogUnavailable" xml:space="preserve">
+    <value>Download unavailable on this device</value>
+  </data>
+  <data name="EngineCatalogGetLatest" xml:space="preserve">
+    <value>Get latest</value>
+  </data>
+  <data name="EngineCatalogDownload" xml:space="preserve">
+    <value>Download</value>
+  </data>
+  <data name="EngineCatalogDownloading" xml:space="preserve">
+    <value>Downloading and verifying {0}…</value>
+  </data>
+  <data name="EngineCatalogCancelled" xml:space="preserve">
+    <value>{0} download canceled.</value>
+  </data>
+  <data name="EngineCatalogInstallFailed" xml:space="preserve">
+    <value>Could not install {0}. Check your connection and try again.</value>
+  </data>
+  <data name="SettingsGettingStarted" xml:space="preserve">
+    <value>Getting started</value>
+  </data>
+  <data name="EngineCatalogAndroid" xml:space="preserve">
+    <value>Engines are installed and updated with BlunderKind.</value>
+  </data>
+  <data name="EngineCatalogOtherEngines" xml:space="preserve">
+    <value>Other installed engines · {0}</value>
+  </data>
 </root>

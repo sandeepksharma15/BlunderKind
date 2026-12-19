@@ -15,7 +15,8 @@ internal sealed partial class PlayBoardViewModel
     private readonly Func<string, IChessGame> _loadPosition;
     private readonly IChessGameStore _store;
     private readonly List<ComputerEngine> _engines;
-    private readonly Func<CancellationToken, Task<ComputerEngine>>? _installStockfish;
+    private readonly Func<string, IProgress<int>, CancellationToken, Task<ComputerEngine>>? _installEngine;
+    private readonly IReadOnlyList<string> _downloadableEngines;
     private readonly Func<string, CancellationToken, Task<ComputerEngine>>? _registerEngine;
     private readonly Action<string>? _playSound;
     private readonly List<string> _moves = [];
@@ -43,15 +44,17 @@ internal sealed partial class PlayBoardViewModel
 
     public PlayBoardViewModel(Func<IChessGame> createBoard, Func<string, IChessGame> loadPosition,
         IChessGameStore store, IReadOnlyList<ComputerEngine> engines,
-        Func<CancellationToken, Task<ComputerEngine>>? installStockfish,
         Func<string, CancellationToken, Task<ComputerEngine>>? registerEngine,
-        Action<string>? playSound = null)
+        Action<string>? playSound = null,
+        Func<string, IProgress<int>, CancellationToken, Task<ComputerEngine>>? installEngine = null,
+        IReadOnlyList<string>? downloadableEngines = null)
     {
         _createBoard = createBoard;
         _loadPosition = loadPosition;
         _store = store;
         _engines = [.. engines];
-        _installStockfish = installStockfish;
+        _installEngine = installEngine;
+        _downloadableEngines = downloadableEngines ?? [];
         _registerEngine = registerEngine;
         _playSound = playSound;
         _game = new(_createBoard());
@@ -101,7 +104,7 @@ internal sealed partial class PlayBoardViewModel
 
     public bool CanAddEngine => _registerEngine is not null;
 
-    public bool CanInstallStockfish => _installStockfish is not null && !CanPlayComputer;
+    public bool CanInstallEngine(string id) => _installEngine is not null && _downloadableEngines.Contains(id);
 
     public bool CanPlayComputer => FindEngine(ComputerEngine.StockfishId) is not null;
 
@@ -317,17 +320,14 @@ internal sealed partial class PlayBoardViewModel
         Publish();
     }
 
-    public async Task InstallStockfishAsync(CancellationToken cancellationToken)
+    public async Task<ComputerEngine> InstallEngineAsync(string id, IProgress<int> progress, CancellationToken cancellationToken)
     {
-        if (_installStockfish is null || CanPlayComputer)
-            return;
+        if (_installEngine is null || !CanInstallEngine(id))
+            throw new InvalidOperationException("Engine download is unavailable.");
 
-        ComputerEngine engine = await _installStockfish(cancellationToken);
-        if (!CanPlayComputer)
-        {
-            _engines.Insert(0, engine);
-            Publish();
-        }
+        ComputerEngine engine = await _installEngine(id, progress, cancellationToken);
+        PublishEngine(engine);
+        return engine;
     }
 
     public async Task<ComputerEngine> AddEngineAsync(string path, CancellationToken cancellationToken)
@@ -336,6 +336,12 @@ internal sealed partial class PlayBoardViewModel
             throw new InvalidOperationException("Local engine registration is unavailable.");
 
         ComputerEngine engine = await _registerEngine(path, cancellationToken);
+        PublishEngine(engine);
+        return engine;
+    }
+
+    private void PublishEngine(ComputerEngine engine)
+    {
         int index = _engines.FindIndex(item => item.Id == engine.Id);
         if (index < 0)
             _engines.Add(engine);
@@ -343,7 +349,6 @@ internal sealed partial class PlayBoardViewModel
             _engines[index] = engine;
 
         Publish();
-        return engine;
     }
 
     public async Task SaveAppearanceAsync(AppearanceSettings appearance)

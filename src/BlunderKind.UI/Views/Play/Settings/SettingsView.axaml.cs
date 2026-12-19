@@ -4,7 +4,29 @@ namespace BlunderKind.UI;
 
 public sealed partial class SettingsView : ScrollViewer
 {
-    public SettingsView() => InitializeComponent();
+    private bool? _compact;
+
+    public SettingsView()
+    {
+        InitializeComponent();
+        SizeChanged += (_, _) => ArrangeCards(Bounds.Width < 860);
+        ArrangeCards(compact: true);
+    }
+
+    private void ArrangeCards(bool compact)
+    {
+        if (_compact == compact)
+            return;
+
+        _compact = compact;
+        SettingsCards.ColumnDefinitions = new(compact ? "*" : "*,*");
+        SettingsCards.RowDefinitions = new(compact ? "Auto,Auto,Auto,Auto" : "Auto,Auto");
+        Grid.SetColumn(AppearanceSettings, compact ? 0 : 1);
+        Grid.SetRow(AppearanceSettings, compact ? 1 : 0);
+        Grid.SetRow(BackupSettings, compact ? 2 : 1);
+        Grid.SetColumn(IntroductionSettings, compact ? 0 : 1);
+        Grid.SetRow(IntroductionSettings, compact ? 3 : 1);
+    }
 
     protected override Type StyleKeyOverride => typeof(ScrollViewer);
 }

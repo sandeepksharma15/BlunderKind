@@ -1,3 +1,5 @@
+using BlunderKind.Application;
+
 namespace BlunderKind.UI;
 
 public sealed partial class PlayView
@@ -147,7 +149,8 @@ public sealed partial class PlayView
         SettingsPage.CloseSettingsButton.Click += CloseSettings_Click;
         SettingsPage.SettingsHomeButton.Click += SettingsHome_Click;
         SettingsPage.SaveAppearanceButton.Click += SaveAppearance_Click;
-        SettingsPage.DownloadStockfishButton.Click += DownloadStockfish_Click;
+        SettingsPage.DownloadStockfishButton.Click += async (_, _) => await DownloadEngineAsync(ComputerEngine.StockfishId, "Stockfish");
+        SettingsPage.DownloadBerserkButton.Click += async (_, _) => await DownloadEngineAsync(ComputerEngine.BerserkId, "Berserk");
         SettingsPage.CheckEnginesButton.Click += CheckEngines_Click;
         SettingsPage.AddEngineButton.Click += AddEngine_Click;
         SettingsPage.ExportBackupButton.Click += ExportBackup_Click;

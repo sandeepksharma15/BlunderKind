@@ -35,13 +35,13 @@ Select a piece and then a legal destination, or drag the piece to its destinatio
 
 **New game** offers untimed play, preset clocks, and custom clocks. Set a custom base time from 1 second to 180 minutes and optionally add up to 120 seconds of Fischer increment or delay per move. Clocks pause in the background and resume in the foreground. Use the **Profile** button to add or select a local player. SQLite saves each game's settings, moves, and clocks under the active profile. Opening the app restores the last selected profile and resumes its most recent unfinished game. **Saved games** shows that profile's other unfinished games. Saves from before profiles were added belong to **Player**.
 
-To play Stockfish on Windows, start the desktop project with a local Stockfish executable and select **Play against Stockfish** in **New game**. Choose White, Black, or Random. A random color is chosen once and saved with the game. The desktop host also recognizes `BLUNDERKIND_STOCKFISH` or `stockfish.exe` beside the application.
+To play Stockfish on Windows, download it in Settings or use a local executable, then select **Against computer** and **Stockfish** in **New Game**. Choose White, Black, or Random. A random color is chosen once and saved with the game. The desktop host also recognizes `BLUNDERKIND_STOCKFISH` or `stockfish.exe` beside the application.
 
 ```powershell
 dotnet run --project src/BlunderKind.Desktop -- --stockfish 'C:\path\to\stockfish.exe'
 ```
 
-In **New game**, choose **Computer vs computer** and select an available engine for White and Black. Local engine packages offer Stockfish 19 and Berserk 14 on Windows x64 and Android. In Settings, Check for updates compares both engines with their official stable releases. Use **Pause match** and **Resume match** to stop and continue both the engine and the clocks. The active profile's save retains both engines and any manual pause across app restarts.
+In **New game**, choose **Computer vs computer** and select an available engine for White and Black. Local engine packages offer Stockfish 19 and Berserk 14 on Windows x64 and Android. On supported Windows PCs, open **Settings → Chess engines** and choose **Download** or **Get latest** for Stockfish or Berserk. Downloads are verified, stored in the BlunderKind engines folder, and ready to use in New Game offline. Android uses engines included with the APK. **Check for updates** compares both engines with their official stable releases. Use **Pause match** and **Resume match** to stop and continue both the engine and the clocks. The active profile's save retains both engines and any manual pause across app restarts.
 
 In **Settings → Appearance**, choose any board and piece set independently, then select **Save appearance**. Maple and Walnut with Classic 2D is the default. For build instructions and engine source bundles, see the [local engine packaging guide](docs/EnginePackaging.md). The computer uses a fixed search depth for this milestone.
 

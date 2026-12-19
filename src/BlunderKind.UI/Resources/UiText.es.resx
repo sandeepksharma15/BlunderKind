@@ -2092,4 +2092,52 @@ El motor no está disponible.</value>
   <data name="ClassicalTournamentDetails" xml:space="preserve">
     <value>90 min para 40 jugadas y luego se añaden 30 min. El incremento de 30 segundos empieza en la jugada 41.</value>
   </data>
+  <data name="EngineCatalogStockfish" xml:space="preserve">
+    <value>Para rivales de ordenador, asistencia y análisis de partidas.</value>
+  </data>
+  <data name="EngineCatalogBerserk" xml:space="preserve">
+    <value>Un motor alternativo para partidas contra el ordenador y entre motores.</value>
+  </data>
+  <data name="EngineCatalogWindows" xml:space="preserve">
+    <value>Las versiones oficiales de UCI se guardan en la carpeta de motores de BlunderKind y aparecen en Nueva partida tras la instalación.</value>
+  </data>
+  <data name="EngineCatalogBundled" xml:space="preserve">
+    <value>Incluido en esta aplicación</value>
+  </data>
+  <data name="EngineCatalogNotBundled" xml:space="preserve">
+    <value>Requiere una versión de la aplicación con este motor</value>
+  </data>
+  <data name="EngineCatalogReady" xml:space="preserve">
+    <value>Listo para jugar</value>
+  </data>
+  <data name="EngineCatalogNotInstalled" xml:space="preserve">
+    <value>Sin instalar</value>
+  </data>
+  <data name="EngineCatalogUnavailable" xml:space="preserve">
+    <value>Descarga no disponible en este dispositivo</value>
+  </data>
+  <data name="EngineCatalogGetLatest" xml:space="preserve">
+    <value>Obtener última versión</value>
+  </data>
+  <data name="EngineCatalogDownload" xml:space="preserve">
+    <value>Descargar</value>
+  </data>
+  <data name="EngineCatalogDownloading" xml:space="preserve">
+    <value>Descargando y verificando {0}…</value>
+  </data>
+  <data name="EngineCatalogCancelled" xml:space="preserve">
+    <value>Se canceló la descarga de {0}.</value>
+  </data>
+  <data name="EngineCatalogInstallFailed" xml:space="preserve">
+    <value>No se pudo instalar {0}. Comprueba la conexión e inténtalo de nuevo.</value>
+  </data>
+  <data name="SettingsGettingStarted" xml:space="preserve">
+    <value>Primeros pasos</value>
+  </data>
+  <data name="EngineCatalogAndroid" xml:space="preserve">
+    <value>Los motores se instalan y actualizan con BlunderKind.</value>
+  </data>
+  <data name="EngineCatalogOtherEngines" xml:space="preserve">
+    <value>Otros motores instalados · {0}</value>
+  </data>
 </root>

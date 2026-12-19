@@ -1,108 +1,142 @@
 <ScrollViewer xmlns="https://github.com/avaloniaui"
-            xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-            xmlns:local="using:BlunderKind.UI"
-            x:Class="BlunderKind.UI.SettingsView" Background="#14221B" IsVisible="False"
+              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+              xmlns:local="using:BlunderKind.UI"
+              x:Class="BlunderKind.UI.SettingsView" IsVisible="False"
               KeyboardNavigation.TabNavigation="Cycle" HorizontalScrollBarVisibility="Disabled">
-    <StackPanel MaxWidth="540" Margin="18,20,18,28" Spacing="16">
+    <ScrollViewer.Background>
+        <ImageBrush Source="avares://BlunderKind.UI/Assets/Home/chess-study.jpg" Opacity="0.05" Stretch="UniformToFill" />
+    </ScrollViewer.Background>
+    <ScrollViewer.Styles>
+        <Style Selector="TextBlock.settings-heading">
+            <Setter Property="FontFamily" Value="Georgia, serif" />
+            <Setter Property="FontSize" Value="24" />
+            <Setter Property="Foreground" Value="#F9DEAF" />
+            <Setter Property="TextWrapping" Value="Wrap" />
+        </Style>
+    </ScrollViewer.Styles>
+    <StackPanel MaxWidth="1180" Margin="18,20,18,28" Spacing="16">
         <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10">
             <Button x:Name="CloseSettingsButton" Classes="tool" Content="‹" MinWidth="42" Padding="10,4" FontSize="24" ToolTip.Tip="{local:Localized Back}" AutomationProperties.Name="{local:Localized Back}"
                     AutomationProperties.AutomationId="close-settings" />
-            <TextBlock Grid.Column="1" Text="{local:Localized Settings}" FontFamily="Georgia, serif" FontSize="28" VerticalAlignment="Center" />
+            <TextBlock Grid.Column="1" Text="{local:Localized Settings}" FontFamily="Georgia, serif" FontSize="34" VerticalAlignment="Center" />
             <Button x:Name="SettingsHomeButton" Grid.Column="2" Classes="tool" Content="{local:Localized HomeWithIcon}" AutomationProperties.Name="{local:Localized Home}" AutomationProperties.AutomationId="settings-home" />
         </Grid>
-        <Border Classes="panel">
-            <StackPanel Spacing="12">
-                <TextBlock Text="{local:Localized Appearance}" FontSize="19" FontWeight="SemiBold" />
-                <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto,Auto,Auto" RowSpacing="6">
-                    <TextBlock Text="{local:Localized Board}" />
-                    <ComboBox x:Name="BoardThemeChoice" Grid.Row="1" Margin="0,0,10,0"
-                              HorizontalAlignment="Stretch" MinHeight="44"
-                              AutomationProperties.Name="{local:Localized Board}"
-                              AutomationProperties.AutomationId="board-theme" />
-                    <TextBlock Grid.Row="2" Text="{local:Localized PieceSet}" />
-                    <ComboBox x:Name="PieceThemeChoice" Grid.Row="3" Margin="0,0,10,0"
-                              HorizontalAlignment="Stretch" MinHeight="44"
-                              AutomationProperties.Name="{local:Localized PieceSet}"
-                              AutomationProperties.AutomationId="piece-theme" />
-                    <Border Grid.Column="1" Grid.Row="1" Grid.RowSpan="3" VerticalAlignment="Center"
-                            BorderBrush="#967652" BorderThickness="1" IsHitTestVisible="False">
-                        <UniformGrid Rows="2" Columns="2">
-                            <Border x:Name="PreviewLight" Width="36" Height="36">
-                                <Image x:Name="PreviewBlack" Width="32" Height="32" />
-                            </Border>
-                            <Border x:Name="PreviewDark" Width="36" Height="36" />
-                            <Border x:Name="PreviewDarkSecond" Width="36" Height="36">
-                                <Image x:Name="PreviewWhite" Width="32" Height="32" />
-                            </Border>
-                            <Border x:Name="PreviewLightSecond" Width="36" Height="36" />
-                        </UniformGrid>
+        <Grid x:Name="SettingsCards" ColumnDefinitions="*,*" RowDefinitions="Auto,Auto,Auto,Auto" ColumnSpacing="16" RowSpacing="16">
+            <Border x:Name="AppearanceSettings" Classes="panel" Background="#1D3030" BorderBrush="#4D7375" VerticalAlignment="Top">
+                <StackPanel Spacing="12">
+                    <TextBlock Text="{local:Localized Appearance}" Classes="settings-heading" />
+                    <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto,Auto,Auto" RowSpacing="6">
+                        <TextBlock Text="{local:Localized Board}" />
+                        <ComboBox x:Name="BoardThemeChoice" Grid.Row="1" Margin="0,0,10,0"
+                                  HorizontalAlignment="Stretch" MinHeight="44"
+                                  AutomationProperties.Name="{local:Localized Board}"
+                                  AutomationProperties.AutomationId="board-theme" />
+                        <TextBlock Grid.Row="2" Text="{local:Localized PieceSet}" />
+                        <ComboBox x:Name="PieceThemeChoice" Grid.Row="3" Margin="0,0,10,0"
+                                  HorizontalAlignment="Stretch" MinHeight="44"
+                                  AutomationProperties.Name="{local:Localized PieceSet}"
+                                  AutomationProperties.AutomationId="piece-theme" />
+                        <Border Grid.Column="1" Grid.Row="1" Grid.RowSpan="3" VerticalAlignment="Center"
+                                BorderBrush="#967652" BorderThickness="1" IsHitTestVisible="False">
+                            <UniformGrid Rows="2" Columns="2">
+                                <Border x:Name="PreviewLight" Width="36" Height="36">
+                                    <Image x:Name="PreviewBlack" Width="32" Height="32" />
+                                </Border>
+                                <Border x:Name="PreviewDark" Width="36" Height="36" />
+                                <Border x:Name="PreviewDarkSecond" Width="36" Height="36">
+                                    <Image x:Name="PreviewWhite" Width="32" Height="32" />
+                                </Border>
+                                <Border x:Name="PreviewLightSecond" Width="36" Height="36" />
+                            </UniformGrid>
+                        </Border>
+                    </Grid>
+                    <StackPanel Spacing="6">
+                        <TextBlock Text="{local:Localized LastMoveIndicator}" />
+                        <ComboBox x:Name="LastMoveIndicatorChoice" HorizontalAlignment="Stretch" MinHeight="44"
+                                  AutomationProperties.Name="{local:Localized LastMoveIndicator}"
+                                  AutomationProperties.AutomationId="last-move-indicator" />
+                    </StackPanel>
+                    <StackPanel Spacing="6">
+                        <TextBlock Text="{local:Localized PieceMovement}" />
+                        <ComboBox x:Name="PieceInputChoice" HorizontalAlignment="Stretch" MinHeight="44"
+                                  AutomationProperties.Name="{local:Localized PieceMovement}"
+                                  AutomationProperties.AutomationId="piece-input" />
+                        <CheckBox x:Name="AnimatePieceMoves" Content="{local:Localized AnimatePieceSlides}"
+                                  AutomationProperties.AutomationId="animate-piece-moves" />
+                    </StackPanel>
+                    <CheckBox x:Name="MuteGameplaySounds" Content="{local:Localized MuteGameplaySounds}"
+                              AutomationProperties.AutomationId="mute-gameplay-sounds" />
+                    <Button x:Name="SaveAppearanceButton" Classes="tool primary" Content="{local:Localized SaveAppearance}" IsEnabled="False" AutomationProperties.AutomationId="save-appearance" />
+                    <TextBlock x:Name="AppearanceMessage" TextWrapping="Wrap" IsVisible="False"
+                               AutomationProperties.AutomationId="appearance-status" AutomationProperties.LiveSetting="Polite" />
+                </StackPanel>
+            </Border>
+            <Border x:Name="EngineSettings" Classes="panel" Background="#2C262D" BorderBrush="#765E78" VerticalAlignment="Top">
+                <StackPanel Spacing="12">
+                    <TextBlock Text="{local:Localized ChessEngines}" Classes="settings-heading" />
+                    <TextBlock x:Name="EngineUpdateHelp" Foreground="#D3C2D4" FontSize="13" TextWrapping="Wrap" AutomationProperties.AutomationId="engine-install-help" />
+                    <Border Background="#3B303C" BorderBrush="#76627D" BorderThickness="1" CornerRadius="10" Padding="12">
+                        <StackPanel Spacing="8">
+                            <TextBlock Text="Stockfish" FontSize="18" FontWeight="SemiBold" />
+                            <TextBlock Text="{local:Localized EngineCatalogStockfish}" Foreground="#D3C2D4" FontSize="13" TextWrapping="Wrap" />
+                            <WrapPanel ItemSpacing="10" LineSpacing="6">
+                                <Button x:Name="DownloadStockfishButton" Classes="tool primary" IsVisible="False"
+                                        AutomationProperties.AutomationId="download-stockfish" />
+                                <TextBlock x:Name="StockfishStatus" Foreground="#F2D3A7" VerticalAlignment="Center" TextWrapping="Wrap"
+                                           AutomationProperties.AutomationId="status-stockfish" />
+                            </WrapPanel>
+                        </StackPanel>
                     </Border>
-                </Grid>
-                <StackPanel Spacing="6">
-                    <TextBlock Text="{local:Localized LastMoveIndicator}" />
-                    <ComboBox x:Name="LastMoveIndicatorChoice" HorizontalAlignment="Stretch" MinHeight="44"
-                              AutomationProperties.Name="{local:Localized LastMoveIndicator}"
-                              AutomationProperties.AutomationId="last-move-indicator" />
+                    <Border Background="#342E3D" BorderBrush="#76627D" BorderThickness="1" CornerRadius="10" Padding="12">
+                        <StackPanel Spacing="8">
+                            <TextBlock Text="Berserk" FontSize="18" FontWeight="SemiBold" />
+                            <TextBlock Text="{local:Localized EngineCatalogBerserk}" Foreground="#D3C2D4" FontSize="13" TextWrapping="Wrap" />
+                            <WrapPanel ItemSpacing="10" LineSpacing="6">
+                                <Button x:Name="DownloadBerserkButton" Classes="tool primary" IsVisible="False"
+                                        AutomationProperties.AutomationId="download-berserk" />
+                                <TextBlock x:Name="BerserkStatus" Foreground="#F2D3A7" VerticalAlignment="Center" TextWrapping="Wrap"
+                                           AutomationProperties.AutomationId="status-berserk" />
+                            </WrapPanel>
+                        </StackPanel>
+                    </Border>
+                    <ProgressBar x:Name="EngineDownloadProgress" IsVisible="False" Height="5" />
+                    <TextBlock x:Name="EngineUpdateMessage" TextWrapping="Wrap" IsVisible="False"
+                               AutomationProperties.AutomationId="engine-update-status" AutomationProperties.LiveSetting="Polite" />
+                    <TextBlock x:Name="EngineAvailability" TextWrapping="Wrap" AutomationProperties.AutomationId="engine-availability" />
+                    <TextBox x:Name="EngineExecutablePath" PlaceholderText="{local:Localized FullPathToTheUCIExecutable}" IsVisible="False"
+                             AutomationProperties.Name="{local:Localized UCIExecutablePath}" AutomationProperties.AutomationId="uci-executable-path" />
+                    <WrapPanel ItemSpacing="7" LineSpacing="7">
+                        <Button x:Name="CheckEnginesButton" Classes="tool" Content="{local:Localized CheckForUpdates}" AutomationProperties.AutomationId="check-engine-updates" />
+                        <Button x:Name="AddEngineButton" Classes="tool" Content="{local:Localized BrowseForUciEngine}" IsVisible="False" AutomationProperties.AutomationId="add-uci-engine" />
+                    </WrapPanel>
                 </StackPanel>
-                <StackPanel Spacing="6">
-                    <TextBlock Text="{local:Localized PieceMovement}" />
-                    <ComboBox x:Name="PieceInputChoice" HorizontalAlignment="Stretch" MinHeight="44"
-                              AutomationProperties.Name="{local:Localized PieceMovement}"
-                              AutomationProperties.AutomationId="piece-input" />
-                    <CheckBox x:Name="AnimatePieceMoves" Content="{local:Localized AnimatePieceSlides}"
-                              AutomationProperties.AutomationId="animate-piece-moves" />
+            </Border>
+            <Border x:Name="BackupSettings" Classes="panel" Background="#2D2A20" BorderBrush="#786742" VerticalAlignment="Top" IsVisible="False">
+                <StackPanel Spacing="8">
+                    <TextBlock Text="{local:Localized BackupAndRestore}" Classes="settings-heading" />
+                    <TextBlock Text="{local:Localized BackupHelp}"
+                               FontSize="12" Foreground="#BDCBBC" TextWrapping="Wrap" />
+                    <WrapPanel ItemSpacing="7" LineSpacing="7">
+                        <Button x:Name="ExportBackupButton" Classes="tool" Content="{local:Localized SaveBackup}" AutomationProperties.AutomationId="save-backup" />
+                        <Button x:Name="ChooseBackupButton" Classes="tool" Content="{local:Localized OpenBackup}" AutomationProperties.AutomationId="open-backup" />
+                    </WrapPanel>
+                    <TextBlock x:Name="BackupStatus" TextWrapping="Wrap"
+                               AutomationProperties.AutomationId="backup-status" AutomationProperties.LiveSetting="Polite" />
+                    <WrapPanel x:Name="BackupConfirmation" ItemSpacing="7" LineSpacing="7" IsVisible="False">
+                        <Button x:Name="CancelBackupButton" Classes="tool" Content="{local:Localized Cancel}" AutomationProperties.AutomationId="cancel-backup" />
+                        <Button x:Name="ApplyBackupButton" Classes="tool primary" Content="{local:Localized ReplaceDeviceData}" AutomationProperties.AutomationId="restore-backup" />
+                    </WrapPanel>
                 </StackPanel>
-                <CheckBox x:Name="MuteGameplaySounds" Content="{local:Localized MuteGameplaySounds}"
-                          AutomationProperties.AutomationId="mute-gameplay-sounds" />
-                <Button x:Name="SaveAppearanceButton" Classes="tool primary" Content="{local:Localized SaveAppearance}" IsEnabled="False" AutomationProperties.AutomationId="save-appearance" />
-                <TextBlock x:Name="AppearanceMessage" TextWrapping="Wrap" IsVisible="False"
-                           AutomationProperties.AutomationId="appearance-status" AutomationProperties.LiveSetting="Polite" />
-            </StackPanel>
-        </Border>
-        <Border Classes="panel">
-            <StackPanel Spacing="10">
-                <TextBlock Text="{local:Localized ChessEngines}" FontSize="19" FontWeight="SemiBold" />
-                <TextBlock x:Name="EngineAvailability" TextWrapping="Wrap" AutomationProperties.AutomationId="engine-availability" />
-                <Button x:Name="DownloadStockfishButton" Classes="tool primary" Content="{local:Localized DownloadStockfish}" IsVisible="False"
-                        AutomationProperties.AutomationId="download-stockfish" />
-                <TextBox x:Name="EngineExecutablePath" PlaceholderText="{local:Localized FullPathToTheUCIExecutable}" IsVisible="False"
-                         AutomationProperties.Name="{local:Localized UCIExecutablePath}" AutomationProperties.AutomationId="uci-executable-path" />
-                <WrapPanel ItemSpacing="7" LineSpacing="7">
-                    <Button x:Name="CheckEnginesButton" Classes="tool" Content="{local:Localized CheckForUpdates}" AutomationProperties.AutomationId="check-engine-updates" />
-                    <Button x:Name="AddEngineButton" Classes="tool" Content="{local:Localized BrowseForUciEngine}" IsVisible="False" AutomationProperties.AutomationId="add-uci-engine" />
-                </WrapPanel>
-                <HyperlinkButton x:Name="GetBerserkLink" Content="{local:Localized GetBerserkForWindows}" FontSize="13"
-                                 NavigateUri="https://github.com/jhonnold/berserk/releases/tag/14" IsVisible="False"
-                                 AutomationProperties.AutomationId="get-berserk" />
-                <TextBlock x:Name="EngineUpdateMessage" TextWrapping="Wrap"
-                           AutomationProperties.AutomationId="engine-update-status" AutomationProperties.LiveSetting="Polite" />
-                <TextBlock x:Name="EngineUpdateHelp" Foreground="#BDCBBC" FontSize="12" TextWrapping="Wrap" AutomationProperties.AutomationId="engine-install-help" />
-            </StackPanel>
-        </Border>
-        <Border x:Name="BackupSettings" Classes="panel" IsVisible="False">
-            <StackPanel Spacing="8">
-                <TextBlock Text="{local:Localized BackupAndRestore}" FontSize="19" FontWeight="SemiBold" />
-                <TextBlock Text="{local:Localized BackupHelp}"
-                           FontSize="12" Foreground="#BDCBBC" TextWrapping="Wrap" />
-                <WrapPanel ItemSpacing="7" LineSpacing="7">
-                    <Button x:Name="ExportBackupButton" Classes="tool" Content="{local:Localized SaveBackup}" AutomationProperties.AutomationId="save-backup" />
-                    <Button x:Name="ChooseBackupButton" Classes="tool" Content="{local:Localized OpenBackup}" AutomationProperties.AutomationId="open-backup" />
-                </WrapPanel>
-                <TextBlock x:Name="BackupStatus" TextWrapping="Wrap"
-                           AutomationProperties.AutomationId="backup-status" AutomationProperties.LiveSetting="Polite" />
-                <WrapPanel x:Name="BackupConfirmation" ItemSpacing="7" LineSpacing="7" IsVisible="False">
-                    <Button x:Name="CancelBackupButton" Classes="tool" Content="{local:Localized Cancel}" AutomationProperties.AutomationId="cancel-backup" />
-                    <Button x:Name="ApplyBackupButton" Classes="tool primary" Content="{local:Localized ReplaceDeviceData}" AutomationProperties.AutomationId="restore-backup" />
-                </WrapPanel>
-            </StackPanel>
-        </Border>
-        <Border Classes="panel">
-            <StackPanel Spacing="7">
-                <Button x:Name="ReplayIntroductionButton" Classes="tool" Content="{local:Localized ReplayIntroduction}"
-                        AutomationProperties.AutomationId="replay-introduction" />
-                <TextBlock Text="{local:Localized ReplayIntroductionHelp}"
-                           FontSize="12" Foreground="#BDCBBC" TextWrapping="Wrap" />
-            </StackPanel>
-        </Border>
+            </Border>
+            <Border x:Name="IntroductionSettings" Classes="panel" Background="#243329" BorderBrush="#637C59" VerticalAlignment="Top">
+                <StackPanel Spacing="7">
+                    <TextBlock Text="{local:Localized SettingsGettingStarted}" Classes="settings-heading" />
+                    <Button x:Name="ReplayIntroductionButton" Classes="tool" Content="{local:Localized ReplayIntroduction}"
+                            AutomationProperties.AutomationId="replay-introduction" />
+                    <TextBlock Text="{local:Localized ReplayIntroductionHelp}"
+                               FontSize="12" Foreground="#BDCBBC" TextWrapping="Wrap" />
+                </StackPanel>
+            </Border>
+        </Grid>
     </StackPanel>
 </ScrollViewer>

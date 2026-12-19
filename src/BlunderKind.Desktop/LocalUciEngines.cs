@@ -6,7 +6,7 @@ using BlunderKind.Engine;
 
 namespace BlunderKind.Desktop;
 
-internal sealed class LocalUciEngines(string directory)
+internal sealed class LocalUciEngines(string directory, Func<bool> hasManagedBerserk)
 {
     public IReadOnlyList<ComputerEngine> Read()
     {
@@ -21,9 +21,9 @@ internal sealed class LocalUciEngines(string directory)
                 EngineRegistration? engine = JsonSerializer.Deserialize<EngineRegistration>(File.ReadAllText(metadata));
                 string id = Path.GetFileNameWithoutExtension(metadata);
                 if (engine is not null && !string.IsNullOrWhiteSpace(engine.Name) && File.Exists(engine.Path)
-                    && (id == GetId(engine.Name, engine.Path) || id == GetLegacyId(engine)))
+                    && (id == GetId(engine.Name, engine.Path) || id == GetPathId(engine.Path) || id == GetLegacyId(engine)))
                 {
-                    engines.Add(UciComputerEngines.Create(id, engine.Name, engine.Path));
+                    engines.Add(UciComputerEngines.Create(GetActiveId(id, engine.Path), engine.Name, engine.Path));
                 }
             }
             catch (Exception error) when (error is IOException or UnauthorizedAccessException or JsonException)
@@ -49,7 +49,7 @@ internal sealed class LocalUciEngines(string directory)
             throw new InvalidDataException("The engine did not identify itself.");
 
         EngineRegistration engine = new(name, path);
-        string id = GetId(name, path);
+        string id = GetActiveId(GetId(name, path), path);
         Directory.CreateDirectory(directory);
         string registration = Path.Combine(directory, $"{id}.json");
         string staging = Path.Combine(directory, $"{Guid.NewGuid():N}.tmp");
@@ -73,8 +73,13 @@ internal sealed class LocalUciEngines(string directory)
         if (name.Equals("Berserk", StringComparison.OrdinalIgnoreCase) || name.StartsWith("Berserk ", StringComparison.OrdinalIgnoreCase))
             return ComputerEngine.BerserkId;
 
-        return PathId(OperatingSystem.IsWindows() ? path.ToUpperInvariant() : path);
+        return GetPathId(path);
     }
+
+    private string GetActiveId(string id, string path)
+        => id == ComputerEngine.BerserkId && hasManagedBerserk() ? GetPathId(path) : id;
+
+    private static string GetPathId(string path) => PathId(OperatingSystem.IsWindows() ? path.ToUpperInvariant() : path);
 
     private static string? GetLegacyId(EngineRegistration engine)
         => !OperatingSystem.IsWindows() && IsWindowsExecutable(engine.Path) ? PathId(engine.Path.ToUpperInvariant()) : null;
