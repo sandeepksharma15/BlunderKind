@@ -84,6 +84,17 @@
       "licenseFile": "Themes/PieceSets/classic-2d/LICENSE.txt"
     },
     {
+      "id": "satin-classic-2d",
+      "name": "Satin Classic 2D",
+      "directory": "Themes/PieceSets/satin-classic-2d",
+      "filePattern": "{color}-{piece}.png",
+      "source": "Themes/PieceSets/satin-classic-2d/source.svg",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Chess_Pieces_Sprite.svg",
+      "author": "Jurgen Westerhof, adapting Colin M. L. Burnett",
+      "license": "CC-BY-SA-3.0",
+      "licenseFile": "Themes/PieceSets/satin-classic-2d/LICENSE.txt"
+    },
+    {
       "id": "workshop",
       "name": "Workshop",
       "directory": "Themes/PieceSets/workshop",

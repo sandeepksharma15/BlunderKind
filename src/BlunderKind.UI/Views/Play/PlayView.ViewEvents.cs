@@ -38,6 +38,8 @@ public sealed partial class PlayView
         PlayScroll.ClaimDrawButton.Click += ClaimDraw_Click;
         PlayScroll.ResignButton.Click += Resign_Click;
         PlayScroll.LegalMarkersButton.Click += LegalMarkers_Click;
+        PlayScroll.AttackHeatmapToggle.Click += BoardAids_Click;
+        PlayScroll.HangingPiecesToggle.Click += BoardAids_Click;
         PlayScroll.BlunderAlertsButton.Click += BlunderAlerts_Click;
         PlayScroll.PracticeAnalysisToggle.Click += PracticeAnalysis_Click;
         PlayScroll.QuickHintButton.Click += QuickHint_Click;
@@ -176,6 +178,7 @@ public sealed partial class PlayView
         SettingsPage.CloseSettingsButton.Click += CloseSettings_Click;
         SettingsPage.SettingsHomeButton.Click += SettingsHome_Click;
         SettingsPage.SaveAppearanceButton.Click += SaveAppearance_Click;
+        SettingsPage.SaveDefaultEngineButton.Click += SaveDefaultEngine_Click;
         SettingsPage.DownloadStockfishButton.Click += async (_, _) => await DownloadEngineAsync(ComputerEngine.StockfishId, "Stockfish");
         SettingsPage.DownloadBerserkButton.Click += async (_, _) => await DownloadEngineAsync(ComputerEngine.BerserkId, "Berserk");
         SettingsPage.DownloadLeelaButton.Click += async (_, _) => await DownloadEngineAsync(ComputerEngine.LeelaId, "Leela Chess Zero");

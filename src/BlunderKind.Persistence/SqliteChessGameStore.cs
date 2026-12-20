@@ -9,7 +9,7 @@ public sealed partial class SqliteChessGameStore(string path) : IChessGameStore,
 {
     #region Fields
 
-    private const int _databaseVersion = 20;
+    private const int _databaseVersion = 21;
     private const string _defaultProfileId = "00000000-0000-0000-0000-000000000001";
     private readonly string _path = Path.GetFullPath(path);
     private readonly SemaphoreSlim _operations = new(1);
@@ -25,8 +25,11 @@ public sealed partial class SqliteChessGameStore(string path) : IChessGameStore,
             using SqliteCommand command = connection.CreateCommand();
             command.CommandText = """
                 SELECT a.board_id, a.piece_set_id, a.last_move_indicator, a.gameplay_sounds_muted, a.piece_input, a.animate_piece_moves,
-                    COALESCE(b.attack_heatmap, 0), COALESCE(b.hanging_pieces, 0)
-                FROM appearance_settings AS a LEFT JOIN board_aids AS b ON b.id = a.id WHERE a.id = 1
+                    COALESCE(b.attack_heatmap, 0), COALESCE(b.hanging_pieces, 0), e.default_engine_id
+                FROM appearance_settings AS a
+                LEFT JOIN board_aids AS b ON b.id = a.id
+                LEFT JOIN engine_preferences AS e ON e.id = a.id
+                WHERE a.id = 1
                 """;
             using SqliteDataReader reader = command.ExecuteReader();
             return reader.Read()
@@ -37,7 +40,8 @@ public sealed partial class SqliteChessGameStore(string path) : IChessGameStore,
                     PieceInput = (PieceInputMode)reader.GetInt32(4),
                     AnimatePieceMoves = reader.GetBoolean(5),
                     ShowAttackHeatmap = reader.GetBoolean(6),
-                    ShowHangingPieces = reader.GetBoolean(7)
+                    ShowHangingPieces = reader.GetBoolean(7),
+                    DefaultEngineId = reader.IsDBNull(8) ? null : reader.GetString(8)
                 }
                 : null;
         }, cancellationToken);
@@ -58,6 +62,8 @@ public sealed partial class SqliteChessGameStore(string path) : IChessGameStore,
                     piece_input = excluded.piece_input, animate_piece_moves = excluded.animate_piece_moves;
                 INSERT INTO board_aids (id, attack_heatmap, hanging_pieces) VALUES (1, $heatmap, $hanging)
                 ON CONFLICT(id) DO UPDATE SET attack_heatmap = excluded.attack_heatmap, hanging_pieces = excluded.hanging_pieces;
+                INSERT INTO engine_preferences (id, default_engine_id) VALUES (1, $defaultEngine)
+                ON CONFLICT(id) DO UPDATE SET default_engine_id = excluded.default_engine_id;
                 """;
             command.Parameters.AddWithValue("$board", appearance.BoardId);
             command.Parameters.AddWithValue("$pieces", appearance.PieceSetId);
@@ -67,6 +73,7 @@ public sealed partial class SqliteChessGameStore(string path) : IChessGameStore,
             command.Parameters.AddWithValue("$animateMoves", appearance.AnimatePieceMoves);
             command.Parameters.AddWithValue("$heatmap", appearance.ShowAttackHeatmap);
             command.Parameters.AddWithValue("$hanging", appearance.ShowHangingPieces);
+            command.Parameters.AddWithValue("$defaultEngine", (object?)appearance.DefaultEngineId ?? DBNull.Value);
             int changed = command.ExecuteNonQuery();
             transaction.Commit();
             return changed;
@@ -436,6 +443,19 @@ public sealed partial class SqliteChessGameStore(string path) : IChessGameStore,
         {
             MigrateRepertoireReviewStats(command);
             version = 20;
+        }
+
+        if (version == 20)
+        {
+            command.CommandText = """
+                CREATE TABLE engine_preferences (
+                    id INTEGER PRIMARY KEY CHECK (id = 1) REFERENCES appearance_settings(id) ON DELETE CASCADE,
+                    default_engine_id TEXT
+                );
+                PRAGMA user_version = 21;
+                """;
+            command.ExecuteNonQuery();
+            version = 21;
         }
 
         if (version != _databaseVersion)

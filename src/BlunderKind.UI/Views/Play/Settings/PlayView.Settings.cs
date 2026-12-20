@@ -7,6 +7,7 @@ using Avalonia.Platform;
 using Avalonia.Platform.Storage;
 using Avalonia.Threading;
 using BlunderKind.Application;
+using BlunderKind.Domain;
 using static BlunderKind.UI.UiText;
 
 namespace BlunderKind.UI;
@@ -27,6 +28,9 @@ public sealed partial class PlayView
         new(PieceInputMode.ClickOrTap, Translate("ClickOrTapOnly")),
         new(PieceInputMode.DragOnly, Translate("DragOnly"))
     ];
+
+    private static readonly char[] _appearancePreviewPieces = new ChessPosition(
+        "r1bqkbnr/pppp1ppp/2n5/4p3/4P3/5N2/PPPP1PPP/RNBQKB1R w KQkq - 2 3", ChessColor.White, 2, "").ReadPieces();
 
     private readonly Dictionary<string, Bitmap> _artwork = [];
     private readonly Dictionary<string, IBrush> _tileBrushes = [];
@@ -55,8 +59,7 @@ public sealed partial class PlayView
         SettingsPage.PieceInputChoice.ItemsSource = _pieceInputOptions;
         SettingsPage.PieceInputChoice.SelectionChanged += (_, _) => AppearanceEdited();
         SettingsPage.AnimatePieceMoves.IsCheckedChanged += (_, _) => AppearanceEdited();
-        SettingsPage.AttackHeatmapToggle.IsCheckedChanged += (_, _) => AppearanceEdited();
-        SettingsPage.HangingPiecesToggle.IsCheckedChanged += (_, _) => AppearanceEdited();
+        SettingsPage.DefaultEngineChoice.SelectionChanged += (_, _) => UpdateDefaultEngineSave();
         SettingsPage.MuteGameplaySounds.IsCheckedChanged += (_, _) => AppearanceEdited();
         SettingsPage.LastMoveIndicatorChoice.SelectionChanged += (_, _) => AppearanceEdited();
         SettingsPage.BoardThemeChoice.SelectionChanged += (_, _) => RefreshThemePreview();
@@ -65,6 +68,9 @@ public sealed partial class PlayView
 
     private void RefreshEngineSettings()
     {
+        if (Model.IsSettingsOpen)
+            RefreshDefaultEngineChoices();
+
         string[] otherEngines = [.. Model.Engines
             .Where(engine => engine.Id is not (ComputerEngine.StockfishId or ComputerEngine.BerserkId or ComputerEngine.LeelaId))
             .Select(engine => engine.Name)];
@@ -85,6 +91,30 @@ public sealed partial class PlayView
             : Model.CanInstallEngine(ComputerEngine.StockfishId) || Model.CanInstallEngine(ComputerEngine.BerserkId)
                 ? Translate("EngineCatalogWindows")
                 : Model.CanAddEngine ? Translate("EngineInstallLocal") : Translate("EngineInstallHelp");
+    }
+
+    private void RefreshDefaultEngineChoices()
+    {
+        EngineChoice[] choices = [new(null, Translate("DefaultChessEngineAutomatic")), .. Model.Engines.Select(engine => new EngineChoice(engine.Id, engine.Name))];
+        if (SettingsPage.DefaultEngineChoice.ItemsSource is EngineChoice[] current && current.SequenceEqual(choices))
+            return;
+
+        string? selected = SettingsPage.DefaultEngineChoice.SelectedItem is EngineChoice choice ? choice.Id : Model.Appearance?.DefaultEngineId;
+        SettingsPage.DefaultEngineChoice.ItemsSource = choices;
+        SettingsPage.DefaultEngineChoice.SelectedItem = choices.FirstOrDefault(item => item.Id == selected) ?? choices[0];
+        UpdateDefaultEngineSave();
+    }
+
+    private void UpdateDefaultEngineSave()
+    {
+        SettingsPage.SaveDefaultEngineButton.IsEnabled = Model.IsSettingsOpen && !_savingAppearance
+            && !_transferringBackup && SettingsPage.DefaultEngineChoice.SelectedItem is EngineChoice choice
+            && choice.Id != Model.Appearance?.DefaultEngineId;
+    }
+
+    private sealed record EngineChoice(string? Id, string Name)
+    {
+        public override string ToString() => Name;
     }
 
     private void RefreshEngineCard(string id, string name, Button action, TextBlock status, bool busy)
@@ -128,10 +158,7 @@ public sealed partial class PlayView
         if (SettingsPage.BoardThemeChoice.SelectedItem is not BoardTheme board || SettingsPage.PieceThemeChoice.SelectedItem is not PieceTheme pieces)
             return;
 
-        SettingsPage.PreviewLight.Background = SettingsPage.PreviewLightSecond.Background = TileBrush(board.Light);
-        SettingsPage.PreviewDark.Background = SettingsPage.PreviewDarkSecond.Background = TileBrush(board.Dark);
-        SettingsPage.PreviewBlack.Source = PieceImage(pieces, 'n');
-        SettingsPage.PreviewWhite.Source = PieceImage(pieces, 'N');
+        PaintMiniBoard(SettingsPage.AppearancePreviewTiles, _appearancePreviewPieces, board, pieces);
         AppearanceEdited();
     }
 
@@ -150,9 +177,7 @@ public sealed partial class PlayView
             && (board != Themes.Board(Model.Appearance) || pieces != Themes.Pieces(Model.Appearance)
                 || indicator.Value != CurrentLastMoveIndicator || input.Value != CurrentPieceInput
                 || (SettingsPage.AnimatePieceMoves.IsChecked == true) != PieceSlidesEnabled
-                || (SettingsPage.MuteGameplaySounds.IsChecked == true) != Model.GameplaySoundsMuted
-                || (SettingsPage.AttackHeatmapToggle.IsChecked == true) != AttackHeatmapEnabled
-                || (SettingsPage.HangingPiecesToggle.IsChecked == true) != HangingPiecesEnabled);
+                || (SettingsPage.MuteGameplaySounds.IsChecked == true) != Model.GameplaySoundsMuted);
     }
 
     private LastMoveIndicator CurrentLastMoveIndicator
@@ -161,6 +186,8 @@ public sealed partial class PlayView
     private PieceInputMode CurrentPieceInput => Model.Appearance?.PieceInput ?? PieceInputMode.ClickAndDrag;
 
     private bool PieceSlidesEnabled => Model.Appearance?.AnimatePieceMoves == true;
+    private AppearanceSettings DeviceAppearance => Model.Appearance ?? new(Themes.Defaults.Board, Themes.Defaults.PieceSet);
+
     private bool AttackHeatmapEnabled => Model.Appearance?.ShowAttackHeatmap == true;
     private bool HangingPiecesEnabled => Model.Appearance?.ShowHangingPieces == true;
 
@@ -237,8 +264,10 @@ public sealed partial class PlayView
         SettingsPage.MuteGameplaySounds.IsChecked = Model.GameplaySoundsMuted;
         SettingsPage.PieceInputChoice.SelectedItem = _pieceInputOptions.First(option => option.Value == CurrentPieceInput);
         SettingsPage.AnimatePieceMoves.IsChecked = PieceSlidesEnabled;
-        SettingsPage.AttackHeatmapToggle.IsChecked = AttackHeatmapEnabled;
-        SettingsPage.HangingPiecesToggle.IsChecked = HangingPiecesEnabled;
+        if (SettingsPage.DefaultEngineChoice.ItemsSource is EngineChoice[] choices)
+            SettingsPage.DefaultEngineChoice.SelectedItem = choices.FirstOrDefault(choice => choice.Id == Model.Appearance?.DefaultEngineId) ?? choices[0];
+
+        UpdateDefaultEngineSave();
         SettingsPage.AppearanceMessage.IsVisible = false;
         UpdateAppearanceSave();
     }
@@ -278,28 +307,41 @@ public sealed partial class PlayView
             || SettingsPage.PieceInputChoice.SelectedItem is not PieceInputOption input)
             return;
 
+        await SaveSettingsAppearanceAsync(DeviceAppearance with
+        {
+            BoardId = board.Id,
+            PieceSetId = pieces.Id,
+            LastMoveIndicator = indicator.Value,
+            GameplaySoundsMuted = SettingsPage.MuteGameplaySounds.IsChecked == true,
+            PieceInput = input.Value,
+            AnimatePieceMoves = SettingsPage.AnimatePieceMoves.IsChecked == true
+        }, SettingsPage.AppearanceMessage);
+    }
+
+    private async void SaveDefaultEngine_Click(object? sender, RoutedEventArgs e)
+    {
+        if (!SettingsPage.SaveDefaultEngineButton.IsEnabled || SettingsPage.DefaultEngineChoice.SelectedItem is not EngineChoice choice)
+            return;
+
+        await SaveSettingsAppearanceAsync(DeviceAppearance with { DefaultEngineId = choice.Id }, SettingsPage.EngineUpdateMessage);
+    }
+
+    private async Task SaveSettingsAppearanceAsync(AppearanceSettings appearance, TextBlock message)
+    {
         _savingAppearance = true;
         RefreshBackupSettings();
         SettingsPage.CloseSettingsButton.IsEnabled = SettingsPage.SettingsHomeButton.IsEnabled = SettingsPage.SaveAppearanceButton.IsEnabled = false;
-        SettingsPage.AppearanceMessage.IsVisible = false;
+        message.IsVisible = false;
         SetAppearanceControlsEnabled(false);
         try
         {
-            await Model.SaveAppearanceAsync(new(board.Id, pieces.Id)
-            {
-                LastMoveIndicator = indicator.Value,
-                GameplaySoundsMuted = SettingsPage.MuteGameplaySounds.IsChecked == true,
-                PieceInput = input.Value,
-                AnimatePieceMoves = SettingsPage.AnimatePieceMoves.IsChecked == true,
-                ShowAttackHeatmap = SettingsPage.AttackHeatmapToggle.IsChecked == true,
-                ShowHangingPieces = SettingsPage.HangingPiecesToggle.IsChecked == true
-            });
+            await Model.SaveAppearanceAsync(appearance);
         }
         catch (Exception error)
         {
             System.Diagnostics.Trace.TraceError(error.ToString());
-            SettingsPage.AppearanceMessage.Text = Translate("AppearanceSaveError");
-            SettingsPage.AppearanceMessage.IsVisible = true;
+            message.Text = Translate("AppearanceSaveError");
+            message.IsVisible = true;
         }
         finally
         {
@@ -315,7 +357,8 @@ public sealed partial class PlayView
     {
         SettingsPage.BoardThemeChoice.IsEnabled = SettingsPage.PieceThemeChoice.IsEnabled = SettingsPage.LastMoveIndicatorChoice.IsEnabled = enabled;
         SettingsPage.PieceInputChoice.IsEnabled = SettingsPage.AnimatePieceMoves.IsEnabled = SettingsPage.MuteGameplaySounds.IsEnabled = enabled;
-        SettingsPage.AttackHeatmapToggle.IsEnabled = SettingsPage.HangingPiecesToggle.IsEnabled = enabled;
+        SettingsPage.DefaultEngineChoice.IsEnabled = enabled;
+        UpdateDefaultEngineSave();
     }
 
     private sealed record PieceInputOption(PieceInputMode Value, string Label)

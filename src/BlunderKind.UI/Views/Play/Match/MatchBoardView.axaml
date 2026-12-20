@@ -126,10 +126,20 @@
                                AutomationProperties.AutomationId="coach-mode" />
                     <StackPanel x:Name="CoachOptions" Spacing="7">
                         <CheckBox x:Name="LegalMarkersButton" Classes="coach-option" Content="{local:Localized LegalMoves}" AutomationProperties.AutomationId="legal-markers" />
+                        <CheckBox x:Name="AttackHeatmapToggle" Classes="coach-option" ToolTip.Tip="{local:Localized BoardAidPracticeHelp}"
+                                  AutomationProperties.Name="{local:Localized BoardAidHeatmap}" AutomationProperties.AutomationId="attack-heatmap">
+                            <TextBlock Text="{local:Localized BoardAidHeatmap}" TextWrapping="Wrap" />
+                        </CheckBox>
+                        <CheckBox x:Name="HangingPiecesToggle" Classes="coach-option"
+                                  AutomationProperties.Name="{local:Localized BoardAidHanging}" AutomationProperties.AutomationId="hanging-pieces">
+                            <TextBlock Text="{local:Localized BoardAidHanging}" TextWrapping="Wrap" />
+                        </CheckBox>
                         <CheckBox x:Name="BlunderGuardToggle" Classes="coach-option" Content="{local:Localized BlunderGuard}"
                                   AutomationProperties.AutomationId="blunder-guard" />
                         <CheckBox x:Name="BlunderAlertsButton" Classes="coach-option" Content="{local:Localized BlunderAlerts}" AutomationProperties.AutomationId="blunder-alerts" />
                         <CheckBox x:Name="PracticeAnalysisToggle" Classes="coach-option" Content="{local:Localized StockfishAnalysis}" AutomationProperties.AutomationId="practice-analysis" />
+                        <TextBlock x:Name="BoardArrowHelp" Text="{local:Localized BoardAidManualHelp}" FontSize="12"
+                                   Foreground="#BDCBBC" TextWrapping="Wrap" IsVisible="False" />
                         <Button x:Name="QuickHintButton" Classes="tool" Content="{local:Localized QuickHint}"
                                 HorizontalAlignment="Stretch"
                                 AutomationProperties.AutomationId="quick-hint" />
@@ -138,6 +148,8 @@
                                 ToolTip.Tip="{local:Localized ShowAMoveSuggestedByStockfish}"
                                 AutomationProperties.AutomationId="advice" />
                     </StackPanel>
+                    <TextBlock x:Name="BoardAidsSaveError" Foreground="#F9E8C8" TextWrapping="Wrap" IsVisible="False"
+                               Text="{local:Localized AppearanceSaveError}" AutomationProperties.LiveSetting="Polite" />
                     <TextBlock x:Name="CoachStatus" TextWrapping="Wrap" Foreground="#F9E8C8" FontSize="13"
                                AutomationProperties.LiveSetting="Polite" AutomationProperties.AutomationId="coach-status" />
                 </StackPanel>

@@ -20,7 +20,7 @@ public sealed class ChessDataBackupTests : IDisposable
         await original.SaveProfileAvatarAsync(player.Id, new(ProfileAvatarKind.Imported, [1, 2, 3]), cancellation);
         AppearanceSettings appearance = new("ivory-plum", "workshop")
         {
-            GameplaySoundsMuted = true, ShowAttackHeatmap = true, ShowHangingPieces = true
+            GameplaySoundsMuted = true, ShowAttackHeatmap = true, ShowHangingPieces = true, DefaultEngineId = ComputerEngine.BerserkId
         };
         await original.SaveAppearanceAsync(appearance, cancellation);
         RepertoireReview review = new("study-card", 2, DateTimeOffset.UtcNow.AddDays(6))
@@ -75,6 +75,7 @@ public sealed class ChessDataBackupTests : IDisposable
     [InlineData("DROP TABLE repertoire_review_stats; DROP TABLE board_aids; DROP TABLE review_notes; PRAGMA user_version = 17;")]
     [InlineData("DROP TABLE repertoire_review_stats; DROP TABLE board_aids; PRAGMA user_version = 18;")]
     [InlineData("DROP TABLE repertoire_review_stats; PRAGMA user_version = 19;")]
+    [InlineData("PRAGMA user_version = 20;")]
     public async Task RestoreBackupAsync_PrePersonalitiesSnapshot_UpgradesAndPreservesProfiles(string downgrade)
     {
         CancellationToken cancellation = TestContext.Current.CancellationToken;
@@ -92,7 +93,7 @@ public sealed class ChessDataBackupTests : IDisposable
         {
             legacy.Open();
             using SqliteCommand command = legacy.CreateCommand();
-            command.CommandText = downgrade;
+            command.CommandText = "DROP TABLE engine_preferences; " + downgrade;
             command.ExecuteNonQuery();
         }
 
@@ -126,6 +127,7 @@ public sealed class ChessDataBackupTests : IDisposable
             legacy.Open();
             using SqliteCommand command = legacy.CreateCommand();
             command.CommandText = """
+                DROP TABLE engine_preferences;
                 ALTER TABLE local_rating_results RENAME TO migrated_local_rating_results;
                 CREATE TABLE local_rating_results (
                     sequence INTEGER PRIMARY KEY, game_id TEXT NOT NULL UNIQUE REFERENCES chess_saves(id) ON DELETE CASCADE,

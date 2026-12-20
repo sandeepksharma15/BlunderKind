@@ -185,17 +185,9 @@ public sealed partial class PlayView
             board.Children.Add(preview.Tiles);
             board.Children.Add(preview.Arrows);
             frame.Child = board;
-            for (int index = 0; index < 64; index++)
-                preview.Tiles.Children.Add(new Border { Child = new Image { Stretch = Stretch.Uniform } });
         }
 
-        char[] pieces = position.ReadPieces();
-        for (int index = 0; index < pieces.Length; index++)
-        {
-            Border tile = (Border)preview.Tiles.Children[index];
-            tile.Background = TileBrush((index / 8 + index % 8) % 2 == 0 ? theme.Light : theme.Dark);
-            ((Image)tile.Child!).Source = PieceImage(pieces[flipped ? 63 - index : index]);
-        }
+        PaintMiniBoard(preview.Tiles, position.ReadPieces(), theme, _pieceTheme, flipped);
 
         if (mistake && move is { Length: >= 4 })
             preview.Arrows.SetStudyMarks([new(StudyMarkColor.Red, move[..2], move[2..4])], flipped);
@@ -205,6 +197,25 @@ public sealed partial class PlayView
         AutomationProperties.SetName(frame, Translate(mistake ? "HomeMistakeBoardLabel" : "HomeSavedBoardLabel",
             Translate("ToMove", SideName(position.SideToMove))));
         frame.IsVisible = true;
+    }
+
+    private void PaintMiniBoard(UniformGrid tiles, char[] pieces, BoardTheme board, PieceTheme? theme, bool flipped = false)
+    {
+        if (tiles.Children.Count == 0)
+        {
+            for (int index = 0; index < 64; index++)
+                tiles.Children.Add(new Border { Child = new Image { Stretch = Stretch.Uniform } });
+        }
+
+        IBrush light = TileBrush(board.Light);
+        IBrush dark = TileBrush(board.Dark);
+        for (int index = 0; index < pieces.Length; index++)
+        {
+            Border tile = (Border)tiles.Children[index];
+            tile.Background = (index / 8 + index % 8) % 2 == 0 ? light : dark;
+            char piece = pieces[flipped ? 63 - index : index];
+            ((Image)tile.Child!).Source = theme is not null && piece != '\0' ? PieceImage(theme, piece) : null;
+        }
     }
 
     private void HomeQuickPlay_Click(object? sender, RoutedEventArgs e)

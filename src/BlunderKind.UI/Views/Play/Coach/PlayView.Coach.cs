@@ -27,7 +27,11 @@ public sealed partial class PlayView
             PlayScroll.DeclineGuardMoveButton.Focus();
         PlayScroll.CoachModeText.Text = practice ? Translate("Practice") : Model.Settings.EngineMatch is null ? Translate("Unassisted") : Translate("EngineMatch");
         PlayScroll.CoachOptions.IsVisible = practice;
+        PlayScroll.BoardArrowHelp.IsVisible = OperatingSystem.IsWindows() || OperatingSystem.IsLinux();
         PlayScroll.LegalMarkersButton.IsChecked = Model.ShowLegalMarkers;
+        PlayScroll.AttackHeatmapToggle.IsChecked = AttackHeatmapEnabled;
+        PlayScroll.HangingPiecesToggle.IsChecked = HangingPiecesEnabled;
+        PlayScroll.AttackHeatmapToggle.IsEnabled = PlayScroll.HangingPiecesToggle.IsEnabled = !_savingAppearance;
         PlayScroll.BlunderAlertsButton.IsChecked = Model.BlunderAlertsEnabled;
         PlayScroll.BlunderAlertsButton.IsEnabled = Model.CanUseBlunderAlerts;
         PlayScroll.PracticeAnalysisToggle.IsChecked = Model.PracticeAnalysisEnabled;
@@ -67,6 +71,35 @@ public sealed partial class PlayView
     private void LegalMarkers_Click(object? sender, RoutedEventArgs e) => Model.SetLegalMarkers(PlayScroll.LegalMarkersButton.IsChecked == true);
 
     private void BlunderAlerts_Click(object? sender, RoutedEventArgs e) => Model.SetBlunderAlerts(PlayScroll.BlunderAlertsButton.IsChecked == true);
+
+    private async void BoardAids_Click(object? sender, RoutedEventArgs e)
+    {
+        if (!Model.IsPractice || _savingAppearance)
+            return;
+
+        AppearanceSettings updated = DeviceAppearance with
+        {
+            ShowAttackHeatmap = PlayScroll.AttackHeatmapToggle.IsChecked == true,
+            ShowHangingPieces = PlayScroll.HangingPiecesToggle.IsChecked == true
+        };
+        _savingAppearance = true;
+        PlayScroll.BoardAidsSaveError.IsVisible = false;
+        PlayScroll.AttackHeatmapToggle.IsEnabled = PlayScroll.HangingPiecesToggle.IsEnabled = false;
+        try
+        {
+            await Model.SaveAppearanceAsync(updated);
+        }
+        catch (Exception error)
+        {
+            System.Diagnostics.Trace.TraceError(error.ToString());
+            PlayScroll.BoardAidsSaveError.IsVisible = Model.IsPractice;
+        }
+        finally
+        {
+            _savingAppearance = false;
+            RefreshMatchCommands();
+        }
+    }
 
     private void PracticeAnalysis_Click(object? sender, RoutedEventArgs e)
         => Model.SetPracticeAnalysis(PlayScroll.PracticeAnalysisToggle.IsChecked == true);

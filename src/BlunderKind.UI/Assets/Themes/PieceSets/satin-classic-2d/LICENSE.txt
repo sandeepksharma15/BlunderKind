@@ -1,0 +1,5 @@
+Chess Pieces Sprite by Jurgen Westerhof, adapted from artwork by Colin M. L. Burnett (Cburnett).
+Source https://commons.wikimedia.org/wiki/File:Chess_Pieces_Sprite.svg
+Original and BlunderKind satin adaptations licensed CC BY-SA 3.0 Unported.
+License https://creativecommons.org/licenses/by-sa/3.0/
+Changes BlunderKind applied satin ivory and ebony gradients and adjusted line colors, preserving the original silhouettes.

@@ -7,6 +7,12 @@
         <ImageBrush Source="avares://BlunderKind.UI/Assets/Home/chess-study.jpg" Opacity="0.05" Stretch="UniformToFill" />
     </ScrollViewer.Background>
     <ScrollViewer.Styles>
+        <Style Selector="ComboBox /template/ Border#PopupBorder">
+            <Setter Property="MinWidth" Value="{Binding Bounds.Width, RelativeSource={RelativeSource TemplatedParent}}" />
+        </Style>
+        <Style Selector="ComboBoxItem">
+            <Setter Property="HorizontalAlignment" Value="Stretch" />
+        </Style>
         <Style Selector="TextBlock.settings-heading">
             <Setter Property="FontFamily" Value="Georgia, serif" />
             <Setter Property="FontSize" Value="24" />
@@ -22,56 +28,34 @@
             <Button x:Name="SettingsHomeButton" Grid.Column="2" Classes="tool" Content="{local:Localized HomeWithIcon}" AutomationProperties.Name="{local:Localized Home}" AutomationProperties.AutomationId="settings-home" />
         </Grid>
         <Grid x:Name="SettingsCards" ColumnDefinitions="*,*" RowDefinitions="Auto,Auto,Auto,Auto" ColumnSpacing="16" RowSpacing="16">
-            <Border x:Name="AppearanceSettings" Classes="panel" Background="#1D3030" BorderBrush="#4D7375" VerticalAlignment="Top">
+            <Border x:Name="AppearanceSettings" Classes="panel" Background="#1D3030" BorderBrush="#4D7375">
                 <StackPanel Spacing="12">
                     <TextBlock Text="{local:Localized Appearance}" Classes="settings-heading" />
-                    <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto,Auto,Auto" RowSpacing="6">
-                        <TextBlock Text="{local:Localized Board}" />
-                        <ComboBox x:Name="BoardThemeChoice" Grid.Row="1" Margin="0,0,10,0"
-                                  HorizontalAlignment="Stretch" MinHeight="44"
-                                  AutomationProperties.Name="{local:Localized Board}"
-                                  AutomationProperties.AutomationId="board-theme" />
-                        <TextBlock Grid.Row="2" Text="{local:Localized PieceSet}" />
-                        <ComboBox x:Name="PieceThemeChoice" Grid.Row="3" Margin="0,0,10,0"
-                                  HorizontalAlignment="Stretch" MinHeight="44"
-                                  AutomationProperties.Name="{local:Localized PieceSet}"
-                                  AutomationProperties.AutomationId="piece-theme" />
-                        <Border Grid.Column="1" Grid.Row="1" Grid.RowSpan="3" VerticalAlignment="Center"
-                                BorderBrush="#967652" BorderThickness="1" IsHitTestVisible="False">
-                            <UniformGrid Rows="2" Columns="2">
-                                <Border x:Name="PreviewLight" Width="36" Height="36">
-                                    <Image x:Name="PreviewBlack" Width="32" Height="32" />
-                                </Border>
-                                <Border x:Name="PreviewDark" Width="36" Height="36" />
-                                <Border x:Name="PreviewDarkSecond" Width="36" Height="36">
-                                    <Image x:Name="PreviewWhite" Width="32" Height="32" />
-                                </Border>
-                                <Border x:Name="PreviewLightSecond" Width="36" Height="36" />
-                            </UniformGrid>
+                    <Grid x:Name="AppearanceLayout" ColumnDefinitions="*,228" ColumnSpacing="14" RowSpacing="12">
+                        <StackPanel x:Name="AppearanceFields" Spacing="8">
+                            <TextBlock Text="{local:Localized Board}" />
+                            <ComboBox x:Name="BoardThemeChoice" HorizontalAlignment="Stretch" MinHeight="44"
+                                      AutomationProperties.Name="{local:Localized Board}" AutomationProperties.AutomationId="board-theme" />
+                            <TextBlock Text="{local:Localized PieceSet}" />
+                            <ComboBox x:Name="PieceThemeChoice" HorizontalAlignment="Stretch" MinHeight="44"
+                                      AutomationProperties.Name="{local:Localized PieceSet}" AutomationProperties.AutomationId="piece-theme" />
+                            <TextBlock Text="{local:Localized LastMoveIndicator}" />
+                            <ComboBox x:Name="LastMoveIndicatorChoice" HorizontalAlignment="Stretch" MinHeight="44"
+                                      AutomationProperties.Name="{local:Localized LastMoveIndicator}"
+                                      AutomationProperties.AutomationId="last-move-indicator" />
+                            <TextBlock Text="{local:Localized PieceMovement}" />
+                            <ComboBox x:Name="PieceInputChoice" HorizontalAlignment="Stretch" MinHeight="44"
+                                      AutomationProperties.Name="{local:Localized PieceMovement}" AutomationProperties.AutomationId="piece-input" />
+                        </StackPanel>
+                        <Border x:Name="AppearancePreview" Grid.Column="1" BorderBrush="#967652" BorderThickness="1" Padding="4"
+                                CornerRadius="5" Background="#31261E" Width="228" Height="228"
+                                HorizontalAlignment="Center" VerticalAlignment="Center" IsHitTestVisible="False"
+                                AutomationProperties.Name="{local:Localized AppearanceBoardPreview}" AutomationProperties.AutomationId="appearance-board-preview">
+                            <UniformGrid x:Name="AppearancePreviewTiles" Rows="8" Columns="8" />
                         </Border>
                     </Grid>
-                    <StackPanel Spacing="6">
-                        <TextBlock Text="{local:Localized LastMoveIndicator}" />
-                        <ComboBox x:Name="LastMoveIndicatorChoice" HorizontalAlignment="Stretch" MinHeight="44"
-                                  AutomationProperties.Name="{local:Localized LastMoveIndicator}"
-                                  AutomationProperties.AutomationId="last-move-indicator" />
-                    </StackPanel>
-                    <StackPanel Spacing="6">
-                        <TextBlock Text="{local:Localized PieceMovement}" />
-                        <ComboBox x:Name="PieceInputChoice" HorizontalAlignment="Stretch" MinHeight="44"
-                                  AutomationProperties.Name="{local:Localized PieceMovement}"
-                                  AutomationProperties.AutomationId="piece-input" />
-                        <CheckBox x:Name="AnimatePieceMoves" Content="{local:Localized AnimatePieceSlides}"
-                                  AutomationProperties.AutomationId="animate-piece-moves" />
-                    </StackPanel>
-                    <StackPanel Spacing="6">
-                        <CheckBox x:Name="AttackHeatmapToggle" Content="{local:Localized BoardAidHeatmap}"
-                                  AutomationProperties.AutomationId="attack-heatmap" />
-                        <CheckBox x:Name="HangingPiecesToggle" Content="{local:Localized BoardAidHanging}"
-                                  AutomationProperties.AutomationId="hanging-pieces" />
-                        <TextBlock Text="{local:Localized BoardAidPracticeHelp}" TextWrapping="Wrap" Foreground="#BDCBBC" />
-                        <TextBlock Text="{local:Localized BoardAidManualHelp}" TextWrapping="Wrap" Foreground="#BDCBBC" />
-                    </StackPanel>
+                    <CheckBox x:Name="AnimatePieceMoves" Content="{local:Localized AnimatePieceSlides}"
+                              AutomationProperties.AutomationId="animate-piece-moves" />
                     <CheckBox x:Name="MuteGameplaySounds" Content="{local:Localized MuteGameplaySounds}"
                               AutomationProperties.AutomationId="mute-gameplay-sounds" />
                     <Button x:Name="SaveAppearanceButton" Classes="tool primary" Content="{local:Localized SaveAppearance}" IsEnabled="False" AutomationProperties.AutomationId="save-appearance" />
@@ -79,9 +63,21 @@
                                AutomationProperties.AutomationId="appearance-status" AutomationProperties.LiveSetting="Polite" />
                 </StackPanel>
             </Border>
-            <Border x:Name="EngineSettings" Classes="panel" Background="#2C262D" BorderBrush="#765E78" VerticalAlignment="Top">
+            <Border x:Name="EngineSettings" Classes="panel" Background="#2C262D" BorderBrush="#765E78">
                 <StackPanel Spacing="12">
                     <TextBlock Text="{local:Localized ChessEngines}" Classes="settings-heading" />
+                    <StackPanel Spacing="6">
+                        <TextBlock Text="{local:Localized DefaultChessEngine}" />
+                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                            <ComboBox x:Name="DefaultEngineChoice" HorizontalAlignment="Stretch" MinHeight="44"
+                                      AutomationProperties.Name="{local:Localized DefaultChessEngine}"
+                                      AutomationProperties.AutomationId="default-chess-engine" />
+                            <Button x:Name="SaveDefaultEngineButton" Grid.Column="1" Classes="tool"
+                                    Content="{local:Localized SaveDefaultChessEngine}" IsEnabled="False"
+                                    AutomationProperties.AutomationId="save-default-engine" />
+                        </Grid>
+                        <TextBlock Text="{local:Localized DefaultChessEngineHelp}" Foreground="#D3C2D4" FontSize="13" TextWrapping="Wrap" />
+                    </StackPanel>
                     <TextBlock x:Name="EngineUpdateHelp" Foreground="#D3C2D4" FontSize="13" TextWrapping="Wrap" AutomationProperties.AutomationId="engine-install-help" />
                     <Border Background="#3B303C" BorderBrush="#76627D" BorderThickness="1" CornerRadius="10" Padding="12">
                         <StackPanel Spacing="8">
@@ -131,7 +127,7 @@
                     </WrapPanel>
                 </StackPanel>
             </Border>
-            <Border x:Name="BackupSettings" Classes="panel" Background="#2D2A20" BorderBrush="#786742" VerticalAlignment="Top" IsVisible="False">
+            <Border x:Name="BackupSettings" Classes="panel" Background="#2D2A20" BorderBrush="#786742" IsVisible="False">
                 <StackPanel Spacing="8">
                     <TextBlock Text="{local:Localized BackupAndRestore}" Classes="settings-heading" />
                     <TextBlock Text="{local:Localized BackupHelp}"
@@ -148,7 +144,7 @@
                     </WrapPanel>
                 </StackPanel>
             </Border>
-            <Border x:Name="IntroductionSettings" Classes="panel" Background="#243329" BorderBrush="#637C59" VerticalAlignment="Top">
+            <Border x:Name="IntroductionSettings" Classes="panel" Background="#243329" BorderBrush="#637C59">
                 <StackPanel Spacing="7">
                     <TextBlock Text="{local:Localized SettingsGettingStarted}" Classes="settings-heading" />
                     <Button x:Name="ReplayIntroductionButton" Classes="tool" Content="{local:Localized ReplayIntroduction}"

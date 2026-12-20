@@ -143,6 +143,8 @@ public sealed record AppearanceSettings(string BoardId, string PieceSetId)
     public bool ShowAttackHeatmap { get; init; }
 
     public bool ShowHangingPieces { get; init; }
+
+    public string? DefaultEngineId { get; init; }
 }
 
 public sealed record AnalysisStudyEntry(Guid Id, string Name)

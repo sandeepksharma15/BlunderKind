@@ -166,6 +166,7 @@ public sealed partial class PlayView
         _settingUpNewGame = true;
         try
         {
+            bool useDefaultEngine = _recommendedStart is null && !_pendingSparring;
             GameSettings settings = _recommendedStart is { } recommended
                 ? new(LocalRating.DefaultTimeControl(recommended.Pool), true, OpponentId: recommended.Opponent.Id, OpponentVersion: StockfishOpponent.CurrentVersion,
                     Rules: PlayRules.Rated, LegalMarkersEnabled: false)
@@ -191,6 +192,9 @@ public sealed partial class PlayView
                     ComputerEngineId = engineId
                 };
             }
+
+            if (useDefaultEngine && Model.Appearance?.DefaultEngineId is { } defaultId && Model.FindEngine(defaultId) is not null)
+                settings = settings with { ComputerEngineId = defaultId };
 
             SetOpponentOptions(settings);
             GameModeChoice mode = settings.EngineMatch is not null ? GameModeChoice.EngineMatch

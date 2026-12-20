@@ -48,6 +48,7 @@ internal sealed record PieceTheme(string Id, string Name, string Directory, stri
     {
         "tournament-staunton" => Translate("ThemeTournamentStaunton"),
         "classic-2d" => Translate("ThemeClassic2D"),
+        "satin-classic-2d" => Translate("ThemeSatinClassic2D"),
         "workshop" => Translate("ThemeWorkshop"),
         "sculpted-staunton" => Translate("ThemeSculptedStaunton"),
         _ => Name

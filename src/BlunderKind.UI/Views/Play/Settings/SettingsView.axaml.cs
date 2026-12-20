@@ -9,7 +9,7 @@ public sealed partial class SettingsView : ScrollViewer
     public SettingsView()
     {
         InitializeComponent();
-        SizeChanged += (_, _) => ArrangeCards(Bounds.Width < 860);
+        SizeChanged += (_, _) => ArrangeCards(Bounds.Width < 960);
         ArrangeCards(compact: true);
     }
 
@@ -19,6 +19,10 @@ public sealed partial class SettingsView : ScrollViewer
             return;
 
         _compact = compact;
+        AppearanceLayout.ColumnDefinitions = new(compact ? "*" : "*,228");
+        AppearanceLayout.RowDefinitions = new(compact ? "Auto,Auto" : "Auto");
+        Grid.SetColumn(AppearancePreview, compact ? 0 : 1);
+        Grid.SetRow(AppearanceFields, compact ? 1 : 0);
         SettingsCards.ColumnDefinitions = new(compact ? "*" : "*,*");
         SettingsCards.RowDefinitions = new(compact ? "Auto,Auto,Auto,Auto" : "Auto,Auto");
         Grid.SetColumn(AppearanceSettings, compact ? 0 : 1);

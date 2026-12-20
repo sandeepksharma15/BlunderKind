@@ -2551,4 +2551,22 @@ The engine is unavailable.</value>
   <data name="RepertoireOutOfBook" xml:space="preserve">
     <value>That move is outside your repertoire. {0}</value>
   </data>
+  <data name="ThemeSatinClassic2D" xml:space="preserve">
+    <value>Satin Classic 2D</value>
+  </data>
+  <data name="AppearanceBoardPreview" xml:space="preserve">
+    <value>Full board appearance preview</value>
+  </data>
+  <data name="DefaultChessEngine" xml:space="preserve">
+    <value>Default chess engine</value>
+  </data>
+  <data name="DefaultChessEngineAutomatic" xml:space="preserve">
+    <value>Automatic</value>
+  </data>
+  <data name="DefaultChessEngineHelp" xml:space="preserve">
+    <value>Preselected in New Game. You can choose a different engine for each match.</value>
+  </data>
+  <data name="SaveDefaultChessEngine" xml:space="preserve">
+    <value>Save default</value>
+  </data>
 </root>

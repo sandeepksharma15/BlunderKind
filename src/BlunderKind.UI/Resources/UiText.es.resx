@@ -2551,4 +2551,22 @@ El motor no está disponible.</value>
   <data name="RepertoireOutOfBook" xml:space="preserve">
     <value>Esa jugada no está en tu repertorio. {0}</value>
   </data>
+  <data name="ThemeSatinClassic2D" xml:space="preserve">
+    <value>Clásicas 2D satinadas</value>
+  </data>
+  <data name="AppearanceBoardPreview" xml:space="preserve">
+    <value>Vista previa del tablero completo</value>
+  </data>
+  <data name="DefaultChessEngine" xml:space="preserve">
+    <value>Motor de ajedrez predeterminado</value>
+  </data>
+  <data name="DefaultChessEngineAutomatic" xml:space="preserve">
+    <value>Automático</value>
+  </data>
+  <data name="DefaultChessEngineHelp" xml:space="preserve">
+    <value>Se preselecciona en Nueva partida. Puedes elegir otro motor para cada partida.</value>
+  </data>
+  <data name="SaveDefaultChessEngine" xml:space="preserve">
+    <value>Guardar</value>
+  </data>
 </root>

@@ -13,11 +13,12 @@ The asset catalog at `src/BlunderKind.UI/Assets/Themes/catalog.json` uses separa
 | Board | Ivory and Plum | Original pale rose and muted plum textured tiles. |
 | Board | Satin Walnut | Original satin wood textures with quiet grain on warm maple and walnut squares. |
 | Pieces | Tournament Staunton | Existing renders by James Clarke under MIT. [Source and license](https://github.com/clarkerubber/Staunton-Pieces/tree/cef2c79445380c5bffec461a80c7c91caf89b3b2) |
+| Pieces | Satin Classic 2D | Ivory and ebony gradients applied to the Classic 2D silhouettes. Source and PNG derivatives are under CC BY-SA 3.0. [Original sprite and license](https://commons.wikimedia.org/wiki/File:Chess_Pieces_Sprite.svg) |
 | Pieces | Classic 2D | Jurgen Westerhof’s sprite adapted from Colin M. L. Burnett’s artwork and split into twelve 256 × 256 transparent PNGs. The source SVG and attribution are stored with the derivatives under CC BY-SA 3.0. [Original sprite and license](https://commons.wikimedia.org/wiki/File:Chess_Pieces_Sprite.svg) |
 | Pieces | Workshop | Original geometric silhouettes with distinct contrasting outlines for White and Black. |
 | Pieces | Sculpted Staunton | ImageGen artwork prepared for BlunderKind, with a darker ivory outline for small previews. |
 
-The app ships six boards and four piece sets. Maple and Walnut with Classic 2D is the default. Settings previews both selections and saves one device-wide preference shared by all local profiles. If a saved theme is ever missing from the catalog, the affected selection returns to its default.
+The app ships six boards and five piece sets. Maple and Walnut with Classic 2D is the default. Settings previews both selections together on a full board and saves one device-wide preference shared by all local profiles. If a saved theme is ever missing from the catalog, the affected selection returns to its default.
 
 ## Workshop artwork
 
