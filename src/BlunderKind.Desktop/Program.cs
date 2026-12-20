@@ -40,10 +40,13 @@ internal static class Program
         SqliteChessGameStore store = new(Path.Combine(root, "chess-games.db"));
         string[] downloadable = [.. installer.DownloadableIds.Where(id => configured.All(engine => engine.Id != id))];
 
+        Action<string>? playSound = OperatingSystem.IsWindows() && Directory.Exists(Path.Combine(AppContext.BaseDirectory, "sounds"))
+            ? WindowsGameplayAudio.Play : null;
+
         return AppBuilder.Configure<App>()
             .UsePlatformDetect()
             .AfterSetup(builder => ((App)builder.Instance!).ConfigureGame(() => new ChessGame(), ChessGame.LoadPosition,
-                store, engines, localEngines.RegisterAsync, OperatingSystem.IsWindows() ? WindowsGameplayAudio.Play : null,
+                store, engines, localEngines.RegisterAsync, playSound,
                 installer.InstallAsync, downloadable))
             .StartWithClassicDesktopLifetime(args);
     }

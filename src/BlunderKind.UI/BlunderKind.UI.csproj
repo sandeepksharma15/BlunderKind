@@ -20,6 +20,8 @@
     <AvaloniaResource Include="Assets/Board/*.jpg;Assets/Pieces/*.png;Assets/Startup/*.jpg;Assets/Home/*.jpg;Assets/Home/*.png;Assets/NewGame/*.png;Assets/Opponents/*.jpg;Assets/Themes/catalog.json;Assets/Themes/Boards/*/*.png;Assets/Themes/PieceSets/*/*.png" />
     <Content Include="Assets/Themes/PieceSets/classic-2d/LICENSE.txt" Link="Classic2D-LICENSE.txt"
              CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <Content Include="Assets/Themes/PieceSets/satin-classic-2d/LICENSE.txt" Link="SatinClassic2D-LICENSE.txt"
+             CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
     <Content Include="Assets/Pieces/LICENSE.txt" Link="ChessPieces-LICENSE.txt" CopyToOutputDirectory="PreserveNewest"
              CopyToPublishDirectory="PreserveNewest" />
   </ItemGroup>

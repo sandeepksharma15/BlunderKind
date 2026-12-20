@@ -22,9 +22,9 @@ public sealed class AndroidApp(nint handle, JniHandleOwnership transfer) : Avalo
             Path.Combine(native, "libstockfish.so"), Path.Combine(native, "libberserk.so"));
         string root = FilesDir?.AbsolutePath ?? throw new InvalidOperationException("Android storage is unavailable.");
         SqliteChessGameStore store = new(Path.Combine(root, "chess-games.db"));
-        AndroidGameplayAudio audio = new(this);
+        Action<string>? playSound = Assets?.List("sounds") is { Length: > 0 } ? new AndroidGameplayAudio(this).Play : null;
         return base.CustomizeAppBuilder(builder)
             .AfterSetup(configured => ((App)configured.Instance!).ConfigureGame(() => new ChessGame(), ChessGame.LoadPosition,
-                store, engines, playSound: audio.Play));
+                store, engines, playSound: playSound));
     }
 }

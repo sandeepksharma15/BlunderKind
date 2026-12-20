@@ -2,6 +2,8 @@
 
 BlunderKind uses the eight WAV clips in [sounds](../sounds). They first appear in commit `ffbae24`, deposited with the game review and engine update. Each file contains only format and PCM data chunks. Neither the files nor the commit records the creator, upstream source, or redistribution terms. Record those details and any required attribution before distributing a build containing the clips. [Licensing and distribution](Licensing.md)
 
+Public beta packages use `-p:IncludeGameplayAudio=false` on Windows and Android until the clip redistribution terms are recorded. Local development builds include audio by default.
+
 ## Package checks
 
 Run the verifier from the repository root with Python 3. It validates the source format and prints the SHA-256 of each clip. The Windows and iOS checks compare the packaged files with the source. The Android check also confirms the APK stores the WAVs uncompressed so the app can open them as asset file descriptors.
