@@ -63,4 +63,4 @@ The smoke check reports the primary ABI and page size and waits for both compone
 
 ## Distribution gates
 
-A physical ARM64 Android device must still run both diagnostics, including from an installed App Bundle split. Public Android distribution still needs a dedicated signing setup. The local App Bundle contains diagnostic entry points and uses a local debug key. BlunderKind's own code is MIT-licensed. See [Licensing](Licensing.md).
+The [public Android beta](https://github.com/sandeepksharma15/BlunderKind/releases/tag/v0.1.0-beta.1#android-10-and-later) is a Release APK signed with the dedicated BlunderKind Android key. Keep that signing identity for subsequent GitHub APK updates. The beta omits the local packaging diagnostics and gameplay sound clips. Stockfish and Berserk ran offline in the signed beta on an Android 16 x86_64 emulator. Both ARM64 engine binaries passed payload and 16 KB ELF alignment checks. Physical ARM64 runtime and App Bundle split verification remain open. The local diagnostic App Bundle uses development signing. BlunderKind's own code is MIT-licensed. See [Licensing](Licensing.md).

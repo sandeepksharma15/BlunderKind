@@ -26,7 +26,7 @@ BlunderKind is an offline-first chess app for Windows and Android. Play at your 
 
 Check [GitHub Releases](https://github.com/sandeepksharma15/BlunderKind/releases) for beta downloads and platform notes. On Windows, extract the portable ZIP to a folder and open `BlunderKind.Desktop.exe`. The ZIP includes the .NET runtime. Install an engine from Settings to use computer play and Stockfish coaching.
 
-For Android, follow the installation and compatibility notes supplied with the APK. The iPhone and iPad host is tracked separately in the [iOS build and verification guide](docs/iOS.md).
+The [signed Android beta APK](https://github.com/sandeepksharma15/BlunderKind/releases/tag/v0.1.0-beta.1#android-10-and-later) includes Stockfish and Berserk for ARM64 and x86_64. It requires Android 10 or later. If you used a development build, export a backup in Settings before replacing it. The iPhone and iPad host is tracked separately in the [iOS build and verification guide](docs/iOS.md).
 
 ## Build from source
 
