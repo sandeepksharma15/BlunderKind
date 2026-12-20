@@ -1,6 +1,6 @@
 # Licensing and distribution
 
-BlunderKind's initial intent is open source. The project license is pending the owner's selection after engine packaging is evaluated. Make the selected license explicit in a root `LICENSE` before public distribution.
+BlunderKind's own code and documentation are available under the [MIT License](../LICENSE). Third-party engines, libraries, puzzle data, and artwork retain their respective terms. The gameplay WAV files still lack recorded redistribution terms and are excluded from the public beta.
 
 ## Engine
 

@@ -74,4 +74,4 @@ Find the signed debug APK under `src/BlunderKind.Android/bin/Debug/net11.0-andro
 - [Vision](docs/Vision.md), [requirements](docs/Requirements.md), and [UX](docs/UX.md)
 - [Architecture](docs/Architecture.md), [decisions](docs/decisions/README.md), and [coding guidance](AGENTS.md)
 - [Engine strategy](docs/EngineStrategy.md), [rating system](docs/RatingSystem.md), and [licensing](docs/Licensing.md)
-- [Roadmap](docs/Roadmap.md) and [backlog](docs/Backlog.md)
+- [Roadmap](docs/Roadmap.md), [backlog](docs/Backlog.md), and the [MIT license](LICENSE)

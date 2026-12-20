@@ -63,4 +63,4 @@ The smoke check reports the primary ABI and page size and waits for both compone
 
 ## Distribution gates
 
-A physical ARM64 Android device must still run both diagnostics, including from an installed App Bundle split. A public release needs the production signing and distribution setup and a decision on the BlunderKind project license. The local App Bundle contains diagnostic entry points and uses a local debug key. See [Licensing](Licensing.md).
+A physical ARM64 Android device must still run both diagnostics, including from an installed App Bundle split. Public Android distribution still needs a dedicated signing setup. The local App Bundle contains diagnostic entry points and uses a local debug key. BlunderKind's own code is MIT-licensed. See [Licensing](Licensing.md).
