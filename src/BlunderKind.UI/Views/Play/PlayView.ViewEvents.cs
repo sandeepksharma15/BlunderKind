@@ -26,6 +26,12 @@ public sealed partial class PlayView
         PlayScroll.FlipButton.Click += Flip_Click;
         PlayScroll.TakeBackButton.Click += TakeBack_Click;
         PlayScroll.SwapSidesButton.Click += SwapSides_Click;
+        PlayScroll.DeclineGuardMoveButton.Click += DeclineGuardMove_Click;
+        PlayScroll.AcceptGuardMoveButton.Click += (_, _) => Model.AcceptGuardMove();
+        PlayScroll.BlunderGuardToggle.Click += (_, _) => Model.SetBlunderGuard(PlayScroll.BlunderGuardToggle.IsChecked == true);
+        PlayScroll.SparringOpponentPicker.ItemsSource = StockfishOpponent.All;
+        PlayScroll.SparringOpponentPicker.SelectionChanged += (_, _) => RefreshApplySparringOpponent();
+        PlayScroll.ApplySparringOpponentButton.Click += ApplySparringOpponent_Click;
         PlayScroll.ChooseComputerMoveButton.Click += ChooseComputerMove_Click;
         PlayScroll.AssessDestinationsButton.Click += AssessDestinations_Click;
         PlayScroll.OfferDrawButton.Click += OfferDraw_Click;
@@ -64,6 +70,9 @@ public sealed partial class PlayView
         HomeDestinationPage.PlayNewGameButton.Click += NewGame_Click;
         HomeDestinationPage.HomeSavedGamesButton.Click += SavedGames_Click;
         HomeDestinationPage.CustomPositionGameButton.Click += OpenStudy_Click;
+        HomeDestinationPage.ImportLibraryPgnButton.Click += ImportLibraryPgn_Click;
+        HomeDestinationPage.ApplyLibraryFiltersButton.Click += ApplyLibraryFilters_Click;
+        HomeDestinationPage.ClearLibraryFiltersButton.Click += ClearLibraryFilters_Click;
         HomeDestinationPage.LearnIntroductionButton.Click += HomeIntroduction_Click;
         HomeDestinationPage.LearnAssessmentButton.Click += HomeAssessment_Click;
         HomeDestinationPage.HomeFirstGameButton.Click += HomeFirstGame_Click;
@@ -77,6 +86,7 @@ public sealed partial class PlayView
         HomeDestinationPage.FenChallengesButton.Click += FenChallenges_Click;
         HomeDestinationPage.CustomMateButton.Click += OpenStudy_Click;
         HomeDestinationPage.RepertoireTrainingButton.Click += RepertoireTraining_Click;
+        HomeDestinationPage.PersonalPuzzlesButton.Click += PersonalPuzzles_Click;
         HomeDestinationPage.SavedPracticeButton.Click += SavedPractice_Click;
         HomeDestinationPage.OpenStudyButton.Click += OpenStudy_Click;
         HomeDestinationPage.StudyNewButton.Click += NewStudy_Click;
@@ -125,6 +135,18 @@ public sealed partial class PlayView
 
         ReviewPage.ReviewBackButton.Click += CloseReview_Click;
         ReviewPage.ReviewRetryButton.Click += RetryReview_Click;
+        ReviewPage.SparReviewPositionButton.Click += SparReviewPosition_Click;
+        AnalysisPage.LoadSparringFenButton.Click += LoadSparringFen_Click;
+        AnalysisPage.LoadSparringPresetButton.Click += LoadSparringPreset_Click;
+        ReviewPage.ReflectFirstCheckBox.Click += ReflectFirst_Click;
+        ReviewPage.SaveReviewNoteButton.Click += async (_, _) => await SaveCurrentReviewNoteAsync(showStatus: true);
+        ReviewPage.ExportReviewPgnButton.Click += ExportReviewPgn_Click;
+        ReviewPage.ReviewDepthChoice.ValueChanged += (_, _) => RefreshReviewSearchButton();
+        ReviewPage.ReviewShowEvaluation.IsCheckedChanged += (_, _) =>
+        {
+            if (_selectedTimelineMove?.Tag is int ply)
+                RefreshMoveAnalysis(ply);
+        };
         ReviewPage.ReviewBeforeButton.Click += ReviewPosition_Click;
         ReviewPage.ReviewPlayedButton.Click += ReviewPosition_Click;
         ReviewPage.ReviewBetterButton.Click += ReviewPosition_Click;
@@ -133,7 +155,12 @@ public sealed partial class PlayView
         ReviewPage.ReviewPromoteButton3.Click += ReviewPromote_Click;
         ReviewPage.ReviewPromoteButton4.Click += ReviewPromote_Click;
         ReviewPage.ReviewPracticeButton.Click += StartReviewPractice_Click;
+        ReviewPage.FindBetterMovesButton.Click += FindBetterMoves_Click;
+        ReviewPage.BetterMoveContinueButton.Click += BetterMoveContinue_Click;
         ReviewPage.ReviewRevealButton.Click += RevealReviewMove_Click;
+        ReviewPage.PlayRefutationButton.Click += PlayRefutation_Click;
+        ReviewPage.ResetRefutationButton.Click += PlayRefutation_Click;
+        ReviewPage.RetryRefutationButton.Click += RetryRefutation_Click;
         ReviewPage.SavePracticeButton.Click += SavePractice_Click;
         ReviewPage.ReviewPreviousButton.Click += PreviousMistake_Click;
         ReviewPage.ReviewNextButton.Click += NextMistake_Click;

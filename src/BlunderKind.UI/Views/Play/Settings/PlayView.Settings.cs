@@ -55,6 +55,8 @@ public sealed partial class PlayView
         SettingsPage.PieceInputChoice.ItemsSource = _pieceInputOptions;
         SettingsPage.PieceInputChoice.SelectionChanged += (_, _) => AppearanceEdited();
         SettingsPage.AnimatePieceMoves.IsCheckedChanged += (_, _) => AppearanceEdited();
+        SettingsPage.AttackHeatmapToggle.IsCheckedChanged += (_, _) => AppearanceEdited();
+        SettingsPage.HangingPiecesToggle.IsCheckedChanged += (_, _) => AppearanceEdited();
         SettingsPage.MuteGameplaySounds.IsCheckedChanged += (_, _) => AppearanceEdited();
         SettingsPage.LastMoveIndicatorChoice.SelectionChanged += (_, _) => AppearanceEdited();
         SettingsPage.BoardThemeChoice.SelectionChanged += (_, _) => RefreshThemePreview();
@@ -148,7 +150,9 @@ public sealed partial class PlayView
             && (board != Themes.Board(Model.Appearance) || pieces != Themes.Pieces(Model.Appearance)
                 || indicator.Value != CurrentLastMoveIndicator || input.Value != CurrentPieceInput
                 || (SettingsPage.AnimatePieceMoves.IsChecked == true) != PieceSlidesEnabled
-                || (SettingsPage.MuteGameplaySounds.IsChecked == true) != Model.GameplaySoundsMuted);
+                || (SettingsPage.MuteGameplaySounds.IsChecked == true) != Model.GameplaySoundsMuted
+                || (SettingsPage.AttackHeatmapToggle.IsChecked == true) != AttackHeatmapEnabled
+                || (SettingsPage.HangingPiecesToggle.IsChecked == true) != HangingPiecesEnabled);
     }
 
     private LastMoveIndicator CurrentLastMoveIndicator
@@ -157,6 +161,8 @@ public sealed partial class PlayView
     private PieceInputMode CurrentPieceInput => Model.Appearance?.PieceInput ?? PieceInputMode.ClickAndDrag;
 
     private bool PieceSlidesEnabled => Model.Appearance?.AnimatePieceMoves == true;
+    private bool AttackHeatmapEnabled => Model.Appearance?.ShowAttackHeatmap == true;
+    private bool HangingPiecesEnabled => Model.Appearance?.ShowHangingPieces == true;
 
     private Bitmap? PieceImage(char piece) => _pieceTheme is { } theme && piece != '\0' ? PieceImage(theme, piece) : null;
 
@@ -231,6 +237,8 @@ public sealed partial class PlayView
         SettingsPage.MuteGameplaySounds.IsChecked = Model.GameplaySoundsMuted;
         SettingsPage.PieceInputChoice.SelectedItem = _pieceInputOptions.First(option => option.Value == CurrentPieceInput);
         SettingsPage.AnimatePieceMoves.IsChecked = PieceSlidesEnabled;
+        SettingsPage.AttackHeatmapToggle.IsChecked = AttackHeatmapEnabled;
+        SettingsPage.HangingPiecesToggle.IsChecked = HangingPiecesEnabled;
         SettingsPage.AppearanceMessage.IsVisible = false;
         UpdateAppearanceSave();
     }
@@ -282,7 +290,9 @@ public sealed partial class PlayView
                 LastMoveIndicator = indicator.Value,
                 GameplaySoundsMuted = SettingsPage.MuteGameplaySounds.IsChecked == true,
                 PieceInput = input.Value,
-                AnimatePieceMoves = SettingsPage.AnimatePieceMoves.IsChecked == true
+                AnimatePieceMoves = SettingsPage.AnimatePieceMoves.IsChecked == true,
+                ShowAttackHeatmap = SettingsPage.AttackHeatmapToggle.IsChecked == true,
+                ShowHangingPieces = SettingsPage.HangingPiecesToggle.IsChecked == true
             });
         }
         catch (Exception error)
@@ -305,6 +315,7 @@ public sealed partial class PlayView
     {
         SettingsPage.BoardThemeChoice.IsEnabled = SettingsPage.PieceThemeChoice.IsEnabled = SettingsPage.LastMoveIndicatorChoice.IsEnabled = enabled;
         SettingsPage.PieceInputChoice.IsEnabled = SettingsPage.AnimatePieceMoves.IsEnabled = SettingsPage.MuteGameplaySounds.IsEnabled = enabled;
+        SettingsPage.AttackHeatmapToggle.IsEnabled = SettingsPage.HangingPiecesToggle.IsEnabled = enabled;
     }
 
     private sealed record PieceInputOption(PieceInputMode Value, string Label)

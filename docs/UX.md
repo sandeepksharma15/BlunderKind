@@ -102,6 +102,16 @@ Open **Learn → Pawn endgames** for board exercises on opposition, key squares,
 
 Open **Learn → Puzzle packs** and choose a pack from the list. Play a move on the board. In a multi-move puzzle, the recorded reply appears automatically so you can find the next move. **Show answer** plays out the remaining line. [Puzzle sources and selection](PuzzlePacks.md)
 
+## Game review move grades
+
+Open a completed game in **Analyze → Game review**. The timeline shows a grade wherever Stockfish supplies a usable score. Review compares the move with Stockfish’s preferred move from the mover’s perspective. The strongest engine move is **Best**. Other moves are graded by estimated loss in centipawns, with separate handling for giving up or allowing forced mate. For inaccuracies and worse, select the move to read the reason and see an available legal reply line. **Show evaluation** enables the numerical score and bar. Change **Search depth** and choose **Run review** to redo the analysis.
+
+Choose **Find better moves** inside a review, or enable **Start completed games in Find better moves** in the Analyze library to start without seeing the review first. The mode steps through mistakes and blunders with the evaluation and timeline hidden. Moves within 40 centipawns of the recommendation count as solved. Forced mates use mate scores. On the first miss, look for the motif or strongest reply. The second miss highlights a piece and the third offers to reveal the answer. Solving or choosing **Show solution** shows the engine line and arrow. Continue to the next position when ready.
+
+Choose **Play refutation** on a reviewed mistake to play from the position after the mistake. Stockfish follows the recorded reply while your moves match its line, then searches again if you choose a different move. The panel shows the evaluation when it is your turn. Choose **Reset to move** to replay the position or **Back to review** to leave the sandbox. These branches leave the original game and rating history intact.
+
+Existing saved practice positions still open without Stockfish. Old cached reviews can still be read when the engine is unavailable.
+
 ## Standalone Analysis Board
 
 Open **Home → Analyze → Analysis board** to study a position independently of an active match. Select a piece and a legal destination to play a move. Use **Start**, **Previous**, and **Next** to step through the study. At any position, choose a continuation or play a different move to create a branch.

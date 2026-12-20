@@ -22,6 +22,7 @@ public sealed record ComputerEngine(string Id, string Name, FindComputerMove Fin
     public const string LeelaId = "lc0";
 
     public FindTimedComputerMove? FindTimedMove { get; init; }
+    public AnalyzeChessMoves? AnalyzeMoves { get; init; }
     public Func<string, ComputerEngine>? FromPosition { get; init; }
 
     public override string ToString() => Name;
@@ -48,6 +49,8 @@ public sealed record GameSettings(
     bool PracticeAnalysisEnabled = false,
     bool LegalMarkersEnabled = true)
 {
+    public bool BlunderGuardEnabled { get; init; }
+
     public string? StartingFen { get; init; }
 
     public MaterialOdds? Odds { get; init; }
@@ -136,6 +139,10 @@ public sealed record AppearanceSettings(string BoardId, string PieceSetId)
     public PieceInputMode PieceInput { get; init; }
 
     public bool AnimatePieceMoves { get; init; }
+
+    public bool ShowAttackHeatmap { get; init; }
+
+    public bool ShowHangingPieces { get; init; }
 }
 
 public sealed record AnalysisStudyEntry(Guid Id, string Name)
@@ -176,6 +183,17 @@ public interface IChessGameStore
 
     Task SaveReviewAsync(Guid profileId, Guid gameId, GameReview review, CancellationToken cancellationToken = default);
 
+    Task<IReadOnlyDictionary<int, string>> ReadReviewNotesAsync(Guid profileId, Guid gameId, CancellationToken cancellationToken = default);
+
+    Task<bool> SaveReviewNoteAsync(Guid profileId, Guid gameId, int ply, string? note, CancellationToken cancellationToken = default);
+
+    Task<IReadOnlyList<ReviewWeakness>> ReadReviewWeaknessesAsync(Guid profileId, CancellationToken cancellationToken = default);
+
+    Task<IReadOnlyList<PersonalPuzzleReview>> ReadPersonalPuzzlesAsync(Guid profileId, CancellationToken cancellationToken = default);
+
+    Task<bool> UpdatePersonalPuzzleAsync(Guid profileId, PersonalPuzzleReview previous, SpacedReviewSchedule schedule,
+        CancellationToken cancellationToken = default);
+
     Task<IReadOnlyList<SavedPractice>> ReadSavedPracticeAsync(Guid profileId, Guid? gameId = null,
         CancellationToken cancellationToken = default);
 
@@ -183,6 +201,9 @@ public interface IChessGameStore
 
     Task SaveAsync(Guid profileId, ChessGameSave game, CancellationToken cancellationToken = default);
     Task<IReadOnlyList<AnalysisStudyEntry>> ReadAnalysisLibraryAsync(Guid profileId, CancellationToken cancellationToken = default);
+    Task<IReadOnlyList<GameLibraryStudy>> ReadGameLibraryStudiesAsync(Guid profileId, CancellationToken cancellationToken = default);
+    Task<IReadOnlySet<Guid>> ReadReviewedGameIdsAsync(Guid profileId, CancellationToken cancellationToken = default);
+    Task SaveAnalysisStudiesAsync(Guid profileId, IReadOnlyList<AnalysisStudyImport> studies, CancellationToken cancellationToken = default);
     Task<string?> ReadAnalysisStudyAsync(Guid profileId, Guid studyId, CancellationToken cancellationToken = default);
     Task SaveAnalysisStudyAsync(Guid profileId, AnalysisStudyEntry entry, string pgn, CancellationToken cancellationToken = default);
     Task<IReadOnlyList<RepertoireStudy>> ReadRepertoireStudiesAsync(Guid profileId, CancellationToken cancellationToken = default);

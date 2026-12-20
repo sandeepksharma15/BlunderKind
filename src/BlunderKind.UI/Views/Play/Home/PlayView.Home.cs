@@ -123,7 +123,7 @@ public sealed partial class PlayView
         if (HomeDestinationPage.ReviewLibrary.IsVisible)
             await Task.WhenAll(LoadReviewLibraryAsync(), LoadStudyLibraryAsync());
         else if (HomeDestinationPage.HomeProgressPanel.IsVisible)
-            await LoadHomeProgressAsync();
+            await Task.WhenAll(LoadHomeProgressAsync(), LoadWeaknessesAsync());
     }
 
     private void CloseHomeDestination_Click(object? sender, RoutedEventArgs e) => CloseHomeDestination();
@@ -145,8 +145,11 @@ public sealed partial class PlayView
 
         _loadingReviewLibrary?.Cancel();
         _loadingStudyLibrary?.Cancel();
+        _importingLibraryPgn?.Cancel();
         CancelRepertoireTrainingLoad();
+        CancelPersonalPuzzleLoad();
         _loadingHomeProgress?.Cancel();
+        _loadingWeaknesses?.Cancel();
         _homeDestination = null;
         RefreshHome();
         if (_homeDestinationButton is { } button)

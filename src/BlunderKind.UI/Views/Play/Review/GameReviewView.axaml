@@ -11,19 +11,48 @@
         <TextBlock x:Name="ReviewGameDetail" TextWrapping="Wrap" Foreground="#D6C6A5" />
         <TextBlock x:Name="ReviewStatus" TextWrapping="Wrap" Foreground="#BDCBBC"
                    AutomationProperties.LiveSetting="Polite" AutomationProperties.AutomationId="review-status" />
+        <WrapPanel x:Name="ReflectionActions" ItemSpacing="8" LineSpacing="6" IsVisible="False">
+            <CheckBox x:Name="ReflectFirstCheckBox" Content="{local:Localized ReviewReflectFirst}"
+                      AutomationProperties.AutomationId="review-reflect-first" />
+            <Button x:Name="ExportReviewPgnButton" Classes="tool" Content="{local:Localized ReviewExportPgn}"
+                    AutomationProperties.AutomationId="review-export-pgn" />
+        </WrapPanel>
+        <TextBlock x:Name="ReviewExportStatus" TextWrapping="Wrap" IsVisible="False" Foreground="#BDCBBC"
+                   AutomationProperties.LiveSetting="Polite" />
         <ProgressBar x:Name="ReviewProgress" Minimum="0" Maximum="100" IsVisible="False" />
-        <Button x:Name="ReviewRetryButton" Classes="tool" Content="{local:Localized RunReview}"
-                IsVisible="False" AutomationProperties.AutomationId="run-review" />
+        <WrapPanel x:Name="ReviewSearchOptions" ItemSpacing="8" LineSpacing="6" IsVisible="False">
+            <TextBlock Text="{local:Localized ReviewSearchDepth}" VerticalAlignment="Center" />
+            <NumericUpDown x:Name="ReviewDepthChoice" Width="104" FormatString="0" ClipValueToMinMax="True"
+                           AutomationProperties.Name="{local:Localized ReviewSearchDepth}" AutomationProperties.AutomationId="review-depth" />
+            <Button x:Name="ReviewRetryButton" Classes="tool" Content="{local:Localized ReviewRunEngine}"
+                    AutomationProperties.AutomationId="run-review" />
+        </WrapPanel>
+        <Button x:Name="FindBetterMovesButton" Classes="tool" Content="{local:Localized FindBetterMoves}"
+                IsVisible="False" AutomationProperties.AutomationId="find-better-moves" />
         <Grid x:Name="ReviewLayout" IsVisible="False" ColumnSpacing="14" RowSpacing="12">
             <Border x:Name="ReviewBoardFrame" Classes="panel" Padding="7" Background="#35251A"
                     HorizontalAlignment="Center" VerticalAlignment="Top">
-                <UniformGrid x:Name="ReviewBoard" Rows="8" Columns="8" KeyboardNavigation.TabNavigation="Once" />
+                <Grid>
+                    <UniformGrid x:Name="ReviewBoard" Rows="8" Columns="8" KeyboardNavigation.TabNavigation="Once" />
+                    <local:BoardArrows x:Name="ReviewArrows" IsHitTestVisible="False" ClipToBounds="True" />
+                </Grid>
             </Border>
             <StackPanel x:Name="ReviewDetail" Spacing="10">
                 <Border Classes="panel" VerticalAlignment="Top">
                     <StackPanel Spacing="10">
                         <TextBlock x:Name="ReviewCount" Foreground="#E1B87C" TextWrapping="Wrap"
                                    AutomationProperties.AutomationId="review-count" />
+                        <Border x:Name="ReviewGradeBadge" IsVisible="False" HorizontalAlignment="Left" Background="#32473B"
+                                CornerRadius="4" Padding="8,4">
+                            <TextBlock x:Name="ReviewGradeText" FontWeight="SemiBold" AutomationProperties.AutomationId="review-grade" />
+                        </Border>
+                        <CheckBox x:Name="ReviewShowEvaluation" Content="{local:Localized ReviewShowEvaluation}"
+                                  IsVisible="False" AutomationProperties.AutomationId="review-show-evaluation" />
+                        <StackPanel x:Name="ReviewEvaluationPanel" IsVisible="False" Spacing="3">
+                            <TextBlock x:Name="ReviewEvaluationText" TextWrapping="Wrap" AutomationProperties.AutomationId="review-evaluation" />
+                            <ProgressBar x:Name="ReviewEvaluationBar" Minimum="0" Maximum="100" Height="8"
+                                         IsHitTestVisible="False" AutomationProperties.AccessibilityView="Raw" />
+                        </StackPanel>
                         <TextBlock x:Name="ReviewReason" FontFamily="Georgia, serif" FontSize="21" TextWrapping="Wrap"
                                    AutomationProperties.AutomationId="review-reason" />
                         <TextBlock x:Name="ReviewPlayedMove" Foreground="#F2C4AB" TextWrapping="Wrap"
@@ -37,8 +66,16 @@
                             <Button x:Name="ReviewPlayedButton" Classes="tool" Content="{local:Localized ReviewPlayed}" Tag="Played" AutomationProperties.AutomationId="review-played" />
                             <Button x:Name="ReviewBetterButton" Classes="tool" Content="{local:Localized ReviewBetter}" Tag="Better" IsVisible="False" AutomationProperties.AutomationId="review-better" />
                         </WrapPanel>
+                        <Button x:Name="SparReviewPositionButton" Classes="tool" Content="{local:Localized SparringPlayFromHere}"
+                                IsVisible="False" AutomationProperties.AutomationId="review-spar-position" />
+                        <TextBlock x:Name="SparReviewStatus" IsVisible="False" TextWrapping="Wrap" Foreground="#F2C4AB"
+                                   AutomationProperties.LiveSetting="Polite" />
                         <TextBlock x:Name="ReviewPracticeStatus" TextWrapping="Wrap" Foreground="#F0DDB9" IsVisible="False"
                                    AutomationProperties.LiveSetting="Polite" AutomationProperties.AutomationId="review-practice-status" />
+                        <TextBlock x:Name="BetterMoveHint" IsVisible="False" Foreground="#C9E4BC" TextWrapping="Wrap"
+                                   AutomationProperties.LiveSetting="Polite" AutomationProperties.AutomationId="better-move-hint" />
+                        <Button x:Name="BetterMoveContinueButton" Classes="tool primary" IsVisible="False"
+                                AutomationProperties.AutomationId="better-move-continue" />
                         <WrapPanel x:Name="ReviewPromotionChoices" ItemSpacing="6" LineSpacing="6" IsVisible="False">
                             <Button x:Name="ReviewPromoteButton" Classes="tool" Content="{local:Localized PromoteQueenChoice}" Tag="q" />
                             <Button x:Name="ReviewPromoteButton2" Classes="tool" Content="{local:Localized PromoteRookChoice}" Tag="r" />
@@ -47,8 +84,20 @@
                         </WrapPanel>
                         <WrapPanel ItemSpacing="6" LineSpacing="6">
                             <Button x:Name="ReviewPracticeButton" Classes="tool primary" Content="{local:Localized PracticeMistake}" AutomationProperties.AutomationId="review-practice" />
+                            <Button x:Name="PlayRefutationButton" Classes="tool" Content="{local:Localized PlayRefutation}"
+                                    IsVisible="False" AutomationProperties.AutomationId="play-refutation" />
                             <Button x:Name="ReviewRevealButton" Classes="tool" Content="{local:Localized RevealStockfishMove}" AutomationProperties.AutomationId="review-reveal" />
                         </WrapPanel>
+                        <StackPanel x:Name="RefutationOptions" IsVisible="False" Spacing="8">
+                            <TextBlock x:Name="RefutationEvaluation" IsVisible="False" TextWrapping="Wrap"
+                                       AutomationProperties.AutomationId="refutation-evaluation" AutomationProperties.LiveSetting="Polite" />
+                            <WrapPanel ItemSpacing="6" LineSpacing="6">
+                                <Button x:Name="ResetRefutationButton" Classes="tool" Content="{local:Localized ResetRefutation}"
+                                        AutomationProperties.AutomationId="reset-refutation" />
+                                <Button x:Name="RetryRefutationButton" Classes="tool" Content="{local:Localized RetryRefutation}"
+                                        IsVisible="False" AutomationProperties.AutomationId="retry-refutation" />
+                            </WrapPanel>
+                        </StackPanel>
                         <Button x:Name="SavePracticeButton" Classes="tool" Content="{local:Localized SaveForLater}"
                                 AutomationProperties.AutomationId="save-review-practice" />
                         <TextBlock x:Name="SavePracticeStatus" IsVisible="False" Foreground="#F2C4AB"
@@ -68,6 +117,17 @@
                     </StackPanel>
                 </Border>
             </StackPanel>
+            <Border x:Name="ReviewNotesPanel" Classes="panel" Padding="12" VerticalAlignment="Top" IsVisible="False">
+                <StackPanel Spacing="6">
+                    <TextBlock Text="{local:Localized ReviewYourNote}" FontFamily="Georgia, serif" FontSize="18" Foreground="#E1B87C" />
+                    <TextBox x:Name="ReviewNoteEditor" AcceptsReturn="True" TextWrapping="Wrap" MinHeight="72"
+                             AutomationProperties.Name="{local:Localized ReviewYourNote}" AutomationProperties.AutomationId="review-note" />
+                    <Button x:Name="SaveReviewNoteButton" Classes="tool" Content="{local:Localized ReviewSaveNote}"
+                            AutomationProperties.AutomationId="review-save-note" />
+                    <TextBlock x:Name="ReviewNoteStatus" TextWrapping="Wrap" IsVisible="False" Foreground="#BDCBBC"
+                               AutomationProperties.LiveSetting="Polite" AutomationProperties.AutomationId="review-note-status" />
+                </StackPanel>
+            </Border>
         </Grid>
     </StackPanel>
 </ScrollViewer>

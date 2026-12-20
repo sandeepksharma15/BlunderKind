@@ -2143,4 +2143,412 @@ The engine is unavailable.</value>
   <data name="EngineCatalogLeela" xml:space="preserve">
     <value>Neural-network opponent for Windows x64. Includes weights and runs on the CPU.</value>
   </data>
+  <data name="ReviewSearchDepth" xml:space="preserve">
+    <value>Search depth</value>
+  </data>
+  <data name="ReviewShowEvaluation" xml:space="preserve">
+    <value>Show evaluation</value>
+  </data>
+  <data name="ReviewGradeBest" xml:space="preserve">
+    <value>Best</value>
+  </data>
+  <data name="ReviewGradeExcellent" xml:space="preserve">
+    <value>Excellent</value>
+  </data>
+  <data name="ReviewGradeGood" xml:space="preserve">
+    <value>Good</value>
+  </data>
+  <data name="ReviewGradeInaccuracy" xml:space="preserve">
+    <value>Inaccuracy</value>
+  </data>
+  <data name="ReviewGradeMistake" xml:space="preserve">
+    <value>Mistake</value>
+  </data>
+  <data name="ReviewGradeBlunder" xml:space="preserve">
+    <value>Blunder</value>
+  </data>
+  <data name="ReviewAllowsMate" xml:space="preserve">
+    <value>This move allows a forced mate.</value>
+  </data>
+  <data name="ReviewMissedMate" xml:space="preserve">
+    <value>{0} would have started a forced mate.</value>
+  </data>
+  <data name="ReviewHangingPiece" xml:space="preserve">
+    <value>The opponent can take the {0} on {1} without an immediate recapture.</value>
+  </data>
+  <data name="ReviewReasonWithLine" xml:space="preserve">
+    <value>{0} After the played move, Stockfish suggests {1}.</value>
+  </data>
+  <data name="ReviewShortensMate" xml:space="preserve">
+    <value>The opponent can force mate sooner. Stockfish prefers {0}.</value>
+  </data>
+  <data name="ReviewGivesUpAdvantage" xml:space="preserve">
+    <value>The move gives up an advantage. Stockfish prefers {0}.</value>
+  </data>
+  <data name="ReviewOpposingAdvantage" xml:space="preserve">
+    <value>This move gives the opponent an advantage. Stockfish prefers {0}.</value>
+  </data>
+  <data name="ReviewWorsensPosition" xml:space="preserve">
+    <value>This move worsens the position. Stockfish prefers {0}.</value>
+  </data>
+  <data name="FindBetterMoves" xml:space="preserve">
+    <value>Find better moves</value>
+  </data>
+  <data name="BetterMovePrompt" xml:space="preserve">
+    <value>Find a stronger move from this position.</value>
+  </data>
+  <data name="BetterMoveChecking" xml:space="preserve">
+    <value>Checking your move…</value>
+  </data>
+  <data name="BetterMoveSolved" xml:space="preserve">
+    <value>Solved. {0} is a strong move.</value>
+  </data>
+  <data name="BetterMoveTryAgain" xml:space="preserve">
+    <value>{0} leaves a better move available. Try again.</value>
+  </data>
+  <data name="BetterMoveScoreUnavailable" xml:space="preserve">
+    <value>Could not assess that move. Try again or show the solution.</value>
+  </data>
+  <data name="BetterMoveShowSolution" xml:space="preserve">
+    <value>Show solution</value>
+  </data>
+  <data name="BetterMoveRevealed" xml:space="preserve">
+    <value>Solution revealed.</value>
+  </data>
+  <data name="BetterMoveSolutionLine" xml:space="preserve">
+    <value>Stockfish line: {0}</value>
+  </data>
+  <data name="BetterMoveNextPosition" xml:space="preserve">
+    <value>Next position</value>
+  </data>
+  <data name="BetterMoveFinish" xml:space="preserve">
+    <value>Finish practice</value>
+  </data>
+  <data name="BetterMoveRevealHint" xml:space="preserve">
+    <value>Try another move or choose Show solution to see the arrow.</value>
+  </data>
+  <data name="BetterMovePieceHint" xml:space="preserve">
+    <value>Look for a move with the highlighted piece on {0}.</value>
+  </data>
+  <data name="BetterMoveDefenseHint" xml:space="preserve">
+    <value>Look for a way to stop the mating threat.</value>
+  </data>
+  <data name="BetterMoveMateHint" xml:space="preserve">
+    <value>Look for checks that lead to mate.</value>
+  </data>
+  <data name="BetterMoveMaterialHint" xml:space="preserve">
+    <value>Check which of your pieces the opponent can capture.</value>
+  </data>
+  <data name="BetterMoveGeneralHint" xml:space="preserve">
+    <value>Before choosing, look for the opponent’s strongest reply.</value>
+  </data>
+  <data name="BetterMoveSquareLabel" xml:space="preserve">
+    <value>, suggested piece to examine</value>
+  </data>
+  <data name="OpenReviewInPractice" xml:space="preserve">
+    <value>Start completed games in Find better moves</value>
+  </data>
+  <data name="PlayRefutation" xml:space="preserve">
+    <value>Play refutation</value>
+  </data>
+  <data name="ResetRefutation" xml:space="preserve">
+    <value>Reset to move</value>
+  </data>
+  <data name="RetryRefutation" xml:space="preserve">
+    <value>Retry engine reply</value>
+  </data>
+  <data name="RefutationPosition" xml:space="preserve">
+    <value>Explore after move {0} · {1}</value>
+  </data>
+  <data name="RefutationOpponentThinking" xml:space="preserve">
+    <value>Stockfish is replying…</value>
+  </data>
+  <data name="RefutationEvaluating" xml:space="preserve">
+    <value>Evaluating this position…</value>
+  </data>
+  <data name="RefutationUnavailable" xml:space="preserve">
+    <value>The engine reply is unavailable. You can reset or return to review.</value>
+  </data>
+  <data name="RefutationYourTurn" xml:space="preserve">
+    <value>Your turn. Try a legal reply.</value>
+  </data>
+  <data name="RefutationNoEvaluation" xml:space="preserve">
+    <value>Evaluation unavailable for this position.</value>
+  </data>
+  <data name="RefutationAfterMove" xml:space="preserve">
+    <value>After {0} in this line</value>
+  </data>
+  <data name="PersonalPuzzles" xml:space="preserve">
+    <value>My mistakes</value>
+  </data>
+  <data name="PersonalPuzzlesLoading" xml:space="preserve">
+    <value>Loading your practice positions…</value>
+  </data>
+  <data name="PersonalPuzzlesEmpty" xml:space="preserve">
+    <value>Review a completed game to find practice positions. A position needs one clearly stronger move.</value>
+  </data>
+  <data name="PersonalPuzzleNextReview" xml:space="preserve">
+    <value>Next review: {0:g}.</value>
+  </data>
+  <data name="PersonalPuzzleFindMove" xml:space="preserve">
+    <value>Find the strongest move and finish the line.</value>
+  </data>
+  <data name="PersonalPuzzleLineFinished" xml:space="preserve">
+    <value>You reached the end of the line.</value>
+  </data>
+  <data name="PersonalPuzzlesLoadFailed" xml:space="preserve">
+    <value>Could not load My mistakes.</value>
+  </data>
+  <data name="PersonalPuzzleSaveFailed" xml:space="preserve">
+    <value>Could not save this review date.</value>
+  </data>
+  <data name="PersonalPuzzleAlreadyScheduled" xml:space="preserve">
+    <value>This position already has an updated review date.</value>
+  </data>
+  <data name="BackToProgress" xml:space="preserve">
+    <value>Back to Progress</value>
+  </data>
+  <data name="ReviewWeaknessTop" xml:space="preserve">
+    <value>Top weaknesses</value>
+  </data>
+  <data name="ReviewWeaknessDetails" xml:space="preserve">
+    <value>Breakdown by phase and motif</value>
+  </data>
+  <data name="ReviewWeaknessLoading" xml:space="preserve">
+    <value>Reading saved reviews…</value>
+  </data>
+  <data name="ReviewWeaknessEmpty" xml:space="preserve">
+    <value>Analyze a completed game to start tracking your weaknesses.</value>
+  </data>
+  <data name="ReviewWeaknessOrder" xml:space="preserve">
+    <value>Ranked by total evaluation loss. A move can count toward both a phase and a motif.</value>
+  </data>
+  <data name="ReviewWeaknessLoadFailed" xml:space="preserve">
+    <value>Saved reviews could not be read.</value>
+  </data>
+  <data name="ReviewWeaknessDrill" xml:space="preserve">
+    <value>Drill this</value>
+  </data>
+  <data name="ReviewWeaknessDrillNamed" xml:space="preserve">
+    <value>Practice {0}</value>
+  </data>
+  <data name="ReviewWeaknessNoPuzzles" xml:space="preserve">
+    <value>My Mistakes has no puzzles for this weakness yet.</value>
+  </data>
+  <data name="ReviewWeaknessMiddlegame" xml:space="preserve">
+    <value>Middlegame</value>
+  </data>
+  <data name="ReviewWeaknessEndgame" xml:space="preserve">
+    <value>Endgame</value>
+  </data>
+  <data name="ReviewWeaknessHanging" xml:space="preserve">
+    <value>Hanging pieces</value>
+  </data>
+  <data name="ReviewWeaknessAllowedMate" xml:space="preserve">
+    <value>Allowed mate</value>
+  </data>
+  <data name="ReviewWeaknessMissedMate" xml:space="preserve">
+    <value>Missed mate</value>
+  </data>
+  <data name="ReviewWeaknessAverage" xml:space="preserve">
+    <value>{0} · {1} · {2:N2} pawns lost on average</value>
+  </data>
+  <data name="ReviewWeaknessCount" xml:space="preserve">
+    <value>{0} · {1}</value>
+  </data>
+  <data name="ReviewWeaknessOneMove" xml:space="preserve">
+    <value>1 move</value>
+  </data>
+  <data name="ReviewWeaknessMoveCount" xml:space="preserve">
+    <value>{0:N0} moves</value>
+  </data>
+  <data name="ReviewReflectFirst" xml:space="preserve">
+    <value>Reflect first</value>
+  </data>
+  <data name="ReviewReflectStatus" xml:space="preserve">
+    <value>Browse the moves and write your own notes. Engine review is paused.</value>
+  </data>
+  <data name="ReviewRunEngine" xml:space="preserve">
+    <value>Run engine review</value>
+  </data>
+  <data name="ReviewExportPgn" xml:space="preserve">
+    <value>Export PGN</value>
+  </data>
+  <data name="ReviewYourNote" xml:space="preserve">
+    <value>Your note for this move</value>
+  </data>
+  <data name="ReviewSaveNote" xml:space="preserve">
+    <value>Save note</value>
+  </data>
+  <data name="ReviewNoteSaved" xml:space="preserve">
+    <value>Note saved.</value>
+  </data>
+  <data name="ReviewNoteSaveFailed" xml:space="preserve">
+    <value>The note could not be saved.</value>
+  </data>
+  <data name="ReviewNotesLoadFailed" xml:space="preserve">
+    <value>Saved notes could not be loaded.</value>
+  </data>
+  <data name="ReviewEngineReady" xml:space="preserve">
+    <value>Run engine review when you’re ready to compare your notes.</value>
+  </data>
+  <data name="SparringSetupTitle" xml:space="preserve">
+    <value>Set up sparring</value>
+  </data>
+  <data name="SparringPasteFen" xml:space="preserve">
+    <value>Paste a FEN position</value>
+  </data>
+  <data name="SparringLoadFen" xml:space="preserve">
+    <value>Load FEN</value>
+  </data>
+  <data name="SparringPreset" xml:space="preserve">
+    <value>Endgame preset</value>
+  </data>
+  <data name="SparringLoadPreset" xml:space="preserve">
+    <value>Load endgame</value>
+  </data>
+  <data name="SparringPlayFromHere" xml:space="preserve">
+    <value>Play from here vs engine</value>
+  </data>
+  <data name="SparringQueenEndgame" xml:space="preserve">
+    <value>King and queen vs king</value>
+  </data>
+  <data name="SparringLucena" xml:space="preserve">
+    <value>Lucena position</value>
+  </data>
+  <data name="SparringPhilidor" xml:space="preserve">
+    <value>Philidor position</value>
+  </data>
+  <data name="SparringStrength" xml:space="preserve">
+    <value>Sparring opponent</value>
+  </data>
+  <data name="SparringChooseStrength" xml:space="preserve">
+    <value>Change opponent strength</value>
+  </data>
+  <data name="SparringApplyStrength" xml:space="preserve">
+    <value>Apply opponent</value>
+  </data>
+  <data name="LibraryImportPgn" xml:space="preserve">
+    <value>Import PGN</value>
+  </data>
+  <data name="LibrarySearchTitle" xml:space="preserve">
+    <value>Search and filter games</value>
+  </data>
+  <data name="LibrarySearchHint" xml:space="preserve">
+    <value>Opponent, opening or PGN tag</value>
+  </data>
+  <data name="LibraryFromDate" xml:space="preserve">
+    <value>From date</value>
+  </data>
+  <data name="LibraryToDate" xml:space="preserve">
+    <value>Through date</value>
+  </data>
+  <data name="LibraryResultLabel" xml:space="preserve">
+    <value>Result</value>
+  </data>
+  <data name="LibraryAnyResult" xml:space="preserve">
+    <value>Any result</value>
+  </data>
+  <data name="LibraryWhiteWon" xml:space="preserve">
+    <value>White won</value>
+  </data>
+  <data name="LibraryBlackWon" xml:space="preserve">
+    <value>Black won</value>
+  </data>
+  <data name="LibraryDraw" xml:space="preserve">
+    <value>Draw</value>
+  </data>
+  <data name="LibraryUnknownResult" xml:space="preserve">
+    <value>Unknown result</value>
+  </data>
+  <data name="LibraryAnalysisLabel" xml:space="preserve">
+    <value>Analysis status</value>
+  </data>
+  <data name="LibraryAnyAnalysis" xml:space="preserve">
+    <value>Any analysis status</value>
+  </data>
+  <data name="LibraryReviewed" xml:space="preserve">
+    <value>Analyzed</value>
+  </data>
+  <data name="LibraryUnreviewed" xml:space="preserve">
+    <value>Awaiting review</value>
+  </data>
+  <data name="LibraryApplyFilters" xml:space="preserve">
+    <value>Apply filters</value>
+  </data>
+  <data name="LibraryClearFilters" xml:space="preserve">
+    <value>Clear filters</value>
+  </data>
+  <data name="LibraryInvalidDateRange" xml:space="preserve">
+    <value>The final date must be on or after the starting date.</value>
+  </data>
+  <data name="LibraryNoStudiesMatch" xml:space="preserve">
+    <value>No saved studies match these filters.</value>
+  </data>
+  <data name="LibraryNoGamesMatch" xml:space="preserve">
+    <value>No completed games match these filters.</value>
+  </data>
+  <data name="LibraryImportingPgn" xml:space="preserve">
+    <value>Reading PGN games…</value>
+  </data>
+  <data name="LibraryPgnSizeLimit" xml:space="preserve">
+    <value>Choose a PGN file up to 4,096,000 characters.</value>
+  </data>
+  <data name="LibraryPgnGame" xml:space="preserve">
+    <value>PGN game</value>
+  </data>
+  <data name="LibraryImportedOneGame" xml:space="preserve">
+    <value>Imported one game into the analysis library.</value>
+  </data>
+  <data name="LibraryImportedGames" xml:space="preserve">
+    <value>Imported {0} games into the analysis library.</value>
+  </data>
+  <data name="LibraryPgnInvalid" xml:space="preserve">
+    <value>The PGN could not be imported. {0}</value>
+  </data>
+  <data name="LibraryPgnImportFailed" xml:space="preserve">
+    <value>The PGN file could not be imported.</value>
+  </data>
+  <data name="BlunderGuard" xml:space="preserve">
+    <value>Blunder Guard</value>
+  </data>
+  <data name="GuardWarning" xml:space="preserve">
+    <value>Hold on. That move drops material or allows a strong reply.</value>
+  </data>
+  <data name="GuardChecking" xml:space="preserve">
+    <value>Checking your move…</value>
+  </data>
+  <data name="GuardTryAnother" xml:space="preserve">
+    <value>Try another move</value>
+  </data>
+  <data name="GuardPlayAnyway" xml:space="preserve">
+    <value>Play it anyway</value>
+  </data>
+  <data name="BoardAidHeatmap" xml:space="preserve">
+    <value>Attack and defense heatmap</value>
+  </data>
+  <data name="BoardAidHanging" xml:space="preserve">
+    <value>Outline hanging pieces</value>
+  </data>
+  <data name="BoardAidPracticeHelp" xml:space="preserve">
+    <value>In practice, blue squares are controlled by White, red by Black, and purple by both.</value>
+  </data>
+  <data name="BoardAidManualHelp" xml:space="preserve">
+    <value>Right-drag to draw an arrow. Right-click to clear the arrows.</value>
+  </data>
+  <data name="BoardAidHangingSquare" xml:space="preserve">
+    <value>, hanging piece</value>
+  </data>
+  <data name="RepertoirePlayingReply" xml:space="preserve">
+    <value>Replaying the opponent’s move…</value>
+  </data>
+  <data name="RepertoireOpponentPlayed" xml:space="preserve">
+    <value>Your opponent played {0}.</value>
+  </data>
+  <data name="RepertoireFirstTryAccuracy" xml:space="preserve">
+    <value>Correct on the first try · {0} of {1}</value>
+  </data>
+  <data name="RepertoireOutOfBook" xml:space="preserve">
+    <value>That move is outside your repertoire. {0}</value>
+  </data>
 </root>

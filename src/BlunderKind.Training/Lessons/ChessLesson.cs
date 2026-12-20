@@ -70,6 +70,8 @@ public sealed class ChessLessonSession
 
     public bool Answered { get; private set; }
 
+    public bool IsRepertoireReplyPending { get; private set; }
+
     public bool IsLastExercise => Index == Lesson.Exercises.Count - 1;
 
     public bool StudyingDiagram => Exercise is LessonVisualization && _visualizationEnd is null;
@@ -83,6 +85,29 @@ public sealed class ChessLessonSession
 
     public bool ChooseSquare(string square)
         => !Answered && Exercise is LessonSquare question && Answer(square == question.Square);
+
+    public bool BeginRepertoireReply()
+    {
+        if (Exercise is not RepertoireExercise { OpponentReply: { } reply } || IsRepertoireReplyPending || Answered)
+            return false;
+
+        _board = _loadPosition(reply.StartingFen);
+        _legalMoves = [];
+        IsRepertoireReplyPending = true;
+        return true;
+    }
+
+    public void PlayRepertoireReply()
+    {
+        if (!IsRepertoireReplyPending || Exercise is not RepertoireExercise { OpponentReply: { } reply } exercise)
+            return;
+
+        if (_board is null || !_board.TryPlay(reply.Move) || _board.Position.Fen != exercise.Fen)
+            _board = _loadPosition(exercise.Fen);
+
+        _legalMoves = [.. _board.GetLegalMoves()];
+        IsRepertoireReplyPending = false;
+    }
 
     public bool TryMove(ChessMove move)
     {
@@ -170,7 +195,7 @@ public sealed class ChessLessonSession
 
     public void Reveal()
     {
-        if (Answered || StudyingDiagram)
+        if (Answered || StudyingDiagram || IsRepertoireReplyPending)
             return;
 
         if (Exercise is LessonPuzzle puzzle)
@@ -221,6 +246,7 @@ public sealed class ChessLessonSession
         _legalMoves = Exercise is LessonMove && _board is { } board ? [.. board.GetLegalMoves()] : [];
         _visualizationEnd = null;
         _puzzleMoveIndex = 0;
+        IsRepertoireReplyPending = false;
         VisualizationMoves = [];
         Answered = false;
     }

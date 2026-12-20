@@ -40,8 +40,36 @@ internal sealed partial class PlayBoardViewModel
 
     public AnalysisStudy OpenAnalysisPgn(string pgn) => AnalysisStudy.FromPgn(_loadPosition, pgn);
 
-    public Task<IReadOnlyList<AnalysisStudyEntry>> ReadAnalysisLibraryAsync(Guid profile, CancellationToken cancellationToken)
-        => _store.ReadAnalysisLibraryAsync(profile, cancellationToken);
+    public Task<IReadOnlyList<GameLibraryStudy>> ReadGameLibraryStudiesAsync(Guid profile, CancellationToken cancellationToken)
+        => _store.ReadGameLibraryStudiesAsync(profile, cancellationToken);
+
+    public async Task<int> ImportPgnLibraryAsync(Guid profile, string pgn, string fallbackTitle, CancellationToken cancellationToken)
+    {
+        AnalysisStudyImport[] studies = await Task.Run(() =>
+        {
+            IReadOnlyList<AnalysisStudy> parsed = AnalysisStudy.FromPgnCollection(_loadPosition, pgn, cancellationToken);
+            return parsed.Select((study, index) =>
+            {
+                cancellationToken.ThrowIfCancellationRequested();
+                string notation = study.ToPgn();
+                IReadOnlyDictionary<string, string> tags = AnalysisStudy.ReadPgnTags(notation);
+                string[] names = [.. new[] { tags.GetValueOrDefault("White"), tags.GetValueOrDefault("Black") }
+                    .Where(name => !string.IsNullOrWhiteSpace(name) && name != "?").Select(name => name!)];
+                string name = names.Length > 0 ? string.Join(" – ", names) : tags.GetValueOrDefault("Event") ?? "?";
+                name = new string([.. name.Where(character => !char.IsControl(character))]).Trim();
+                if (name.Length == 0 || name == "?")
+                    name = $"{fallbackTitle} {index + 1}";
+
+                int length = Math.Min(name.Length, 80);
+                if (char.IsHighSurrogate(name[length - 1]))
+                    length--;
+
+                return new AnalysisStudyImport(new(Guid.NewGuid(), name[..length].TrimEnd()), notation);
+            }).ToArray();
+        }, cancellationToken);
+        await _store.SaveAnalysisStudiesAsync(profile, studies, cancellationToken);
+        return studies.Length;
+    }
 
     public Task<string?> ReadAnalysisStudyAsync(Guid profile, Guid studyId)
         => _store.ReadAnalysisStudyAsync(profile, studyId);

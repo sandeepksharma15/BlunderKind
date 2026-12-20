@@ -15,6 +15,16 @@ public sealed class StockfishOpponentTests
         Assert.All(StockfishOpponent.All, opponent => Assert.Same(opponent, StockfishOpponent.Find(opponent.Id)));
     }
 
+    [Fact]
+    public void All_EmbeddedRosterRetainsLegacySkillAndOptionalLabels()
+    {
+        Assert.Equal(0, StockfishOpponent.Find("mira-moss")?.LegacySkillLevel);
+        Assert.Equal("Under 800", StockfishOpponent.Find("mira-moss")?.SuggestedElo);
+        Assert.Null(StockfishOpponent.Find("elara-reed")?.LegacySkillLevel);
+        Assert.Equal("", StockfishOpponent.Find("elara-reed")?.SuggestedElo);
+        Assert.Equal(20, StockfishOpponent.Find("lady-vesper")?.LegacySkillLevel);
+    }
+
     [Theory]
     [InlineData("mira-moss", 3, 16, 450, 350)]
     [InlineData("pippin-thimble", 5, 10, 235, 150)]

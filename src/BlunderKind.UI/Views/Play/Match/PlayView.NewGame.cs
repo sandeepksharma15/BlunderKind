@@ -147,8 +147,11 @@ public sealed partial class PlayView
 
         try
         {
-            _pendingStartingFen = Model.ValidateCustomStart(study.Current.Position.Fen);
+            string fen = Model.ValidateCustomStart(study.Current.Position.Fen);
+            bool sparring = _homeDestination == "Play" && Model.Engines.Any(engine => engine.FromPosition is not null);
             CloseStudy();
+            _pendingStartingFen = fen;
+            _pendingSparring = sparring;
             Model.RequestNewGame();
         }
         catch (FormatException error)
@@ -178,6 +181,16 @@ public sealed partial class PlayView
                 : settings.OpeningId is not null ? StartingPositionChoice.Opening : StartingPositionChoice.Standard;
             _startChoices[(int)start].IsChecked = true;
             _startingPositionChoice = start;
+
+            if (_pendingSparring && _pendingStartingFen?.Split(' ') is [_, var side, ..])
+            {
+                string? engineId = Model.Engines.FirstOrDefault(engine => engine.Id == ComputerEngine.StockfishId
+                    && engine.FromPosition is not null)?.Id ?? Model.Engines.FirstOrDefault(engine => engine.FromPosition is not null)?.Id;
+                settings = new(ChessTimeControl.Untimed, true, PlayerColor: side == "b" ? ChessColor.Black : ChessColor.White)
+                {
+                    ComputerEngineId = engineId
+                };
+            }
 
             SetOpponentOptions(settings);
             GameModeChoice mode = settings.EngineMatch is not null ? GameModeChoice.EngineMatch

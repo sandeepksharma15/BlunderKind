@@ -31,6 +31,22 @@ public sealed class BlunderAlertEvaluatorTests
         Assert.Equal(expected, result);
     }
 
+    [Theory]
+    [InlineData(200, null)]
+    [InlineData(201, BlunderAlertKind.LargeEvaluationDrop)]
+    public async Task EvaluateAsync_GuardRequiresMoreThanTwoPawns(int loss, BlunderAlertKind? expected)
+    {
+        Task<ComputerMoveCandidates> Analyze(IReadOnlyList<string> moves, int depth, int count, CancellationToken cancellationToken)
+            => Task.FromResult(moves.Count == 0
+                ? new ComputerMoveCandidates("e2e4", [new("e2e4", 50, null)])
+                : new ComputerMoveCandidates("e7e5", [new("e7e5", loss - 50, null)]));
+
+        BlunderAlertKind? result = await BlunderAlertEvaluator.EvaluateAsync(Analyze, ["g2g4"],
+            TestContext.Current.CancellationToken, minimumLoss: 201);
+
+        Assert.Equal(expected, result);
+    }
+
     [Fact]
     public async Task EvaluateAsync_EnginePreferredMove_SkipsTheReplySearch()
     {

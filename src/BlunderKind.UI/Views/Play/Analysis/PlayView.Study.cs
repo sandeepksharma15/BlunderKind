@@ -36,8 +36,10 @@ public sealed partial class PlayView
             SetStudy(Model.OpenAnalysisFen());
 
         OpenStudy();
-        if ((sender == HomeDestinationPage.CustomMateButton || sender == HomeDestinationPage.CustomPositionGameButton) && _studyDraft is null)
+        if (sender == HomeDestinationPage.CustomMateButton && _studyDraft is null)
             EditStudy_Click(sender, e);
+        else if (sender == HomeDestinationPage.CustomPositionGameButton)
+            ShowSparringSetup();
     }
 
     private void OpenStudy()
@@ -165,6 +167,7 @@ public sealed partial class PlayView
         AnalysisPage.StudyReturnFromLine.IsVisible = AnalysisPage.KeepStudyLineButton.IsVisible = previewing;
         AnalysisPage.StudySavePanel.IsVisible = !editing && !previewing;
         AnalysisPage.PlayStudyPositionButton.IsVisible = !editing && !previewing && !marking;
+        AnalysisPage.SparringSetup.IsVisible = _homeDestination == "Play" && !previewing && !marking;
         AnalysisPage.StudyPlayError.IsVisible = false;
         RefreshMateSearch(!editing && !previewing && !marking ? node : null);
         if (_studyLine is { } selectedLine)

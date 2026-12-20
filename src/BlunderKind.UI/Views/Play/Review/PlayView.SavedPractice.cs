@@ -19,6 +19,7 @@ public sealed partial class PlayView
     private async void SavedPractice_Click(object? sender, RoutedEventArgs e)
     {
         CancelRepertoireTrainingLoad();
+        CancelPersonalPuzzleLoad();
         _homeDestination = "Saved practice";
         HomeDestinationPage.HomeDestinationTitle.Text = Translate("SavedPractice");
         HomeDestinationPage.HomeLearnActions.IsVisible = false;
@@ -90,7 +91,7 @@ public sealed partial class PlayView
         ReviewPage.ReviewPageTitle.Text = Translate("SavedPractice");
         ReviewPage.ReviewGameDetail.Text = LessonText.Translate(item.Mistake.Reason);
         ReviewPage.ReviewStatus.Text = null;
-        ReviewPage.ReviewProgress.IsVisible = ReviewPage.ReviewRetryButton.IsVisible = false;
+        ReviewPage.ReviewProgress.IsVisible = ReviewPage.ReviewSearchOptions.IsVisible = false;
         ReviewPage.ReviewLayout.IsVisible = true;
         ReviewPage.Offset = default;
         ShowMistake(0);
@@ -125,7 +126,7 @@ public sealed partial class PlayView
 
     private void RefreshSavePracticeButton()
     {
-        ReviewPage.SavePracticeButton.IsVisible = IsReviewOpen && _reviewIndex >= 0 && _mistakePractice is null;
+        ReviewPage.SavePracticeButton.IsVisible = IsReviewOpen && _reviewIndex >= 0 && _mistakePractice is null && _refutation is null;
         ReviewPage.SavePracticeStatus.IsVisible = false;
         if (!ReviewPage.SavePracticeButton.IsVisible)
             return;

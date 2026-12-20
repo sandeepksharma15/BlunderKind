@@ -15,6 +15,16 @@ public sealed partial class PlayView
     private void RefreshMatchCommands()
     {
         bool practice = Model.IsPractice;
+        RefreshSparringStrength();
+        PlayScroll.BlunderGuardToggle.IsEnabled = Model.CanUseBlunderGuard;
+        PlayScroll.BlunderGuardToggle.IsChecked = Model.BlunderGuardEnabled;
+        bool wasGuardVisible = PlayScroll.BlunderGuardPanel.IsVisible;
+        PlayScroll.BlunderGuardPanel.IsVisible = Model.HasPendingGuardMove;
+        PlayScroll.BlunderGuardStatus.Text = Model.HasPendingGuardMove
+            ? Translate(Model.HasGuardWarning ? "GuardWarning" : "GuardChecking") : null;
+        PlayScroll.AcceptGuardMoveButton.IsVisible = Model.HasGuardWarning;
+        if (!wasGuardVisible && Model.HasPendingGuardMove)
+            PlayScroll.DeclineGuardMoveButton.Focus();
         PlayScroll.CoachModeText.Text = practice ? Translate("Practice") : Model.Settings.EngineMatch is null ? Translate("Unassisted") : Translate("EngineMatch");
         PlayScroll.CoachOptions.IsVisible = practice;
         PlayScroll.LegalMarkersButton.IsChecked = Model.ShowLegalMarkers;
@@ -114,6 +124,13 @@ public sealed partial class PlayView
     }
 
     private async void AssessDestinations_Click(object? sender, RoutedEventArgs e) => await Model.AssessDestinationsAsync();
+
+    private void DeclineGuardMove_Click(object? sender, RoutedEventArgs e)
+    {
+        Model.DeclineGuardMove();
+        if (Model.SelectedSquare is { } square)
+            _squares[SlideSquareIndex(square[0], square[1])].Button.Focus();
+    }
 
     private void TakeBack_Click(object? sender, RoutedEventArgs e) => Model.TakeBack();
 

@@ -39,9 +39,15 @@ public sealed partial class PlayView
                 int ply = ++index;
                 string notation = review.Notation[ply - 1];
                 mistakes.TryGetValue(ply, out ReviewMistake? mistake);
+                ReviewMoveAnalysis? analysis = AnalysisAt(ply);
+                string? grade = analysis is null ? null : GradeText(analysis);
                 Button move = new()
                 {
-                    Content = mistake is null ? notation : $"! {notation}",
+                    Content = grade is null ? mistake is null ? notation : $"! {notation}" : new TextBlock
+                    {
+                        Text = $"{notation} · {grade}",
+                        TextWrapping = Avalonia.Media.TextWrapping.Wrap
+                    },
                     Padding = new Thickness(7, 3),
                     MinHeight = 33,
                     HorizontalAlignment = HorizontalAlignment.Stretch,
@@ -50,12 +56,14 @@ public sealed partial class PlayView
                 };
                 move.Classes.Add("tool");
                 string side = ColorName(offset == 0 ? ChessColor.White : ChessColor.Black);
-                AutomationProperties.SetName(move, mistake is null ? $"{side} {notation}" : $"{side} {notation}, {LessonText.Translate(mistake.Reason)}");
+                string? explanation = ReviewExplanation(analysis) ?? (mistake is null ? null : LessonText.Translate(mistake.Reason));
+                AutomationProperties.SetName(move, string.Join(", ", new[] { $"{side} {notation}", grade, explanation }
+                    .Where(part => part is not null)));
                 AutomationProperties.SetAutomationId(move, $"review-ply-{ply}");
                 if (mistake is not null)
                 {
                     move.Classes.Add("review-mistake");
-                    ToolTip.SetTip(move, LessonText.Translate(mistake.Reason));
+                    ToolTip.SetTip(move, explanation);
                 }
 
                 move.Click += TimelineMove_Click;
@@ -89,7 +97,9 @@ public sealed partial class PlayView
         }
 
         ResetReviewPractice();
+        RefreshBetterMoveButtons();
         _reviewIndex = -1;
+        RefreshRefutationButtons();
         SelectTimelinePly(ply);
         ReviewPage.ReviewBackButton.Content = Translate("Back");
         ChessPosition before = review.Positions[ply - 1];
@@ -100,10 +110,14 @@ public sealed partial class PlayView
         ReviewPage.ReviewTimelinePanel.IsVisible = true;
         RefreshSavePracticeButton();
         PaintReviewPosition(review.Positions[ply], review.Moves[ply - 1], Translate("ReviewAfterPlayedMove", review.Notation[ply - 1]));
+        RefreshMoveAnalysis(ply);
     }
 
     private void SelectTimelinePly(int ply)
     {
+        if (_reviewNotePly != ply)
+            _ = SaveCurrentReviewNoteAsync();
+        ShowReviewNote(ply);
         _selectedTimelineMove?.Classes.Set("primary", false);
         _selectedTimelineMove = _finishedReview is not null ? _timelineMoves[ply - 1] : null;
         _selectedTimelineMove?.Classes.Set("primary", true);

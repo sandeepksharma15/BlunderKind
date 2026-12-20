@@ -1,5 +1,6 @@
 using BlunderKind.Application;
 using BlunderKind.Domain;
+using BlunderKind.Rules;
 using Xunit;
 
 namespace BlunderKind.Intelligence.Tests;
@@ -40,6 +41,26 @@ public sealed class PersonalityMoveSelectorTests
         string chosen = PersonalityMoveSelector.Choose(opponent, search, pieces, legalMoves, new Random(0));
 
         Assert.Equal(expectedMove, chosen);
+    }
+
+    [Fact]
+    public void Choose_OptionalPracticePreferenceRewardsLegalChecksWithinTolerance()
+    {
+        const string fen = "6k1/8/8/8/8/5Q2/8/K7 w - - 0 1";
+        IChessGame position = ChessGame.LoadPosition(fen);
+        StockfishOpponent opponent = StockfishOpponent.Find("iona-flint")! with { Variation = 1, ScoreTolerance = 20 };
+        ComputerMoveCandidates search = new("f3e3", [new("f3e3", 160, null), new("f3f7", 145, null)]);
+        bool IsCheck(string uci)
+        {
+            IChessGame board = ChessGame.LoadPosition(fen);
+            return board.TryPlay(new(uci)) && board.IsInCheck;
+        }
+
+        Assert.Equal("f3e3", PersonalityMoveSelector.Choose(opponent, search, position.Position.ReadPieces(), position.GetLegalMoves(), new Random(0)));
+        Assert.Equal("f3f7", PersonalityMoveSelector.Choose(opponent, search, position.Position.ReadPieces(), position.GetLegalMoves(), new Random(0), IsCheck));
+        ComputerMoveCandidates outsideTolerance = search with { Candidates = [search.Candidates[0], new("f3f7", 139, null)] };
+        Assert.Equal("f3e3", PersonalityMoveSelector.Choose(opponent, outsideTolerance, position.Position.ReadPieces(),
+            position.GetLegalMoves(), new Random(0), IsCheck));
     }
 
     [Fact]

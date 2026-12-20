@@ -11,7 +11,7 @@ public enum BlunderAlertKind
 public static class BlunderAlertEvaluator
 {
     public static async Task<BlunderAlertKind?> EvaluateAsync(FindComputerCandidates analyze,
-        IReadOnlyList<string> moves, CancellationToken cancellationToken)
+        IReadOnlyList<string> moves, CancellationToken cancellationToken, int minimumLoss = 200)
     {
         const int depth = 11;
         string playedMove = moves[^1];
@@ -28,7 +28,6 @@ public static class BlunderAlertEvaluator
         if (reply.MateIn is > 0)
             return BlunderAlertKind.AllowsForcedMate;
 
-        const int minimumLoss = 200;
         return best.MateIn is null && reply.MateIn is null && (long)best.Centipawns + reply.Centipawns >= minimumLoss
             ? BlunderAlertKind.LargeEvaluationDrop
             : null;

@@ -23,12 +23,13 @@ public sealed class RepertoireReviewTests
             await store.SaveAnalysisStudyAsync(owner, new(Guid.NewGuid(), "Study"), "*", cancellation);
 
             DateTimeOffset date = new(2026, 12, 18, 13, 0, 0, TimeSpan.Zero);
-            RepertoireReview first = new("key", 1, date);
-            RepertoireReview next = new("key", 2, date.AddDays(3));
+            RepertoireReview first = new("key", 1, date) { IntervalDays = 1, EaseFactor = 2.6, Attempts = 1, CorrectAttempts = 1 };
+            RepertoireReview next = new("key", 2, date.AddDays(6)) { IntervalDays = 6, EaseFactor = 2.7, Attempts = 2, CorrectAttempts = 2 };
             Assert.True(await store.SaveRepertoireReviewAsync(owner, first, null, cancellation));
             Assert.True(await store.SaveRepertoireReviewAsync(owner, next, first, cancellation));
             Assert.False(await store.SaveRepertoireReviewAsync(owner, first, null, cancellation));
             Assert.False(await store.SaveRepertoireReviewAsync(owner, first, first, cancellation));
+            Assert.False(await store.SaveRepertoireReviewAsync(owner, first, next with { Attempts = 1 }, cancellation));
 
             SqliteChessGameStore reopened = new(path);
             Assert.Equal(next, Assert.Single(await reopened.ReadRepertoireReviewsAsync(owner, cancellation)));

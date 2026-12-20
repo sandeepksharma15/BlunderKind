@@ -22,6 +22,12 @@ PGN/FEN interchange and an editable analysis board are part of the main product 
 
 ## Completed
 
+- Play refutation (F1.2). Explore the consequences of a reviewed mistake from the same board. Stockfish follows the recorded line while it still applies, then searches again after a different reply. Reset or exit without editing the saved game.
+
+- Find better moves (F1.3). Start a blind review from the completed-game library or step through mistakes from an open review. Near-equivalent moves count, and hints progress from a clue to a highlighted piece. The engine line and arrow appear after a solution or an explicit reveal.
+
+- Game review move grades (F1.1). Stockfish compares two candidates per position and shows move grades, explanations with legal lines, adjustable search depth, and an optional evaluation bar. Older reviews can be regenerated and saved practice remains playable.
+
 - Local Elo pilot and Home recommendation. Eligible standard games count once in the matching Blitz, Rapid, or Classical pool. Home suggests a slightly stronger opponent in the most recently played rated pool and keeps the full roster available. [Rating design](RatingSystem.md#local-pilot)
 
 - Last-move indicator. Settings offers colored origin and destination squares, a directional arrow, faded circles, or the original squares-and-arrow display.

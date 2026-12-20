@@ -9,7 +9,7 @@ public sealed partial class SqliteChessGameStore(string path) : IChessGameStore,
 {
     #region Fields
 
-    private const int _databaseVersion = 16;
+    private const int _databaseVersion = 20;
     private const string _defaultProfileId = "00000000-0000-0000-0000-000000000001";
     private readonly string _path = Path.GetFullPath(path);
     private readonly SemaphoreSlim _operations = new(1);
@@ -24,8 +24,9 @@ public sealed partial class SqliteChessGameStore(string path) : IChessGameStore,
             using SqliteConnection connection = Open();
             using SqliteCommand command = connection.CreateCommand();
             command.CommandText = """
-                SELECT board_id, piece_set_id, last_move_indicator, gameplay_sounds_muted, piece_input, animate_piece_moves
-                FROM appearance_settings WHERE id = 1
+                SELECT a.board_id, a.piece_set_id, a.last_move_indicator, a.gameplay_sounds_muted, a.piece_input, a.animate_piece_moves,
+                    COALESCE(b.attack_heatmap, 0), COALESCE(b.hanging_pieces, 0)
+                FROM appearance_settings AS a LEFT JOIN board_aids AS b ON b.id = a.id WHERE a.id = 1
                 """;
             using SqliteDataReader reader = command.ExecuteReader();
             return reader.Read()
@@ -34,7 +35,9 @@ public sealed partial class SqliteChessGameStore(string path) : IChessGameStore,
                     LastMoveIndicator = (LastMoveIndicator)reader.GetInt32(2),
                     GameplaySoundsMuted = reader.GetBoolean(3),
                     PieceInput = (PieceInputMode)reader.GetInt32(4),
-                    AnimatePieceMoves = reader.GetBoolean(5)
+                    AnimatePieceMoves = reader.GetBoolean(5),
+                    ShowAttackHeatmap = reader.GetBoolean(6),
+                    ShowHangingPieces = reader.GetBoolean(7)
                 }
                 : null;
         }, cancellationToken);
@@ -43,14 +46,18 @@ public sealed partial class SqliteChessGameStore(string path) : IChessGameStore,
         => RunAsync(() =>
         {
             using SqliteConnection connection = Open();
+            using SqliteTransaction transaction = connection.BeginTransaction();
             using SqliteCommand command = connection.CreateCommand();
+            command.Transaction = transaction;
             command.CommandText = """
                 INSERT INTO appearance_settings
                     (id, board_id, piece_set_id, last_move_indicator, gameplay_sounds_muted, piece_input, animate_piece_moves)
                 VALUES (1, $board, $pieces, $lastMove, $muted, $pieceInput, $animateMoves)
                 ON CONFLICT(id) DO UPDATE SET board_id = excluded.board_id, piece_set_id = excluded.piece_set_id,
                     last_move_indicator = excluded.last_move_indicator, gameplay_sounds_muted = excluded.gameplay_sounds_muted,
-                    piece_input = excluded.piece_input, animate_piece_moves = excluded.animate_piece_moves
+                    piece_input = excluded.piece_input, animate_piece_moves = excluded.animate_piece_moves;
+                INSERT INTO board_aids (id, attack_heatmap, hanging_pieces) VALUES (1, $heatmap, $hanging)
+                ON CONFLICT(id) DO UPDATE SET attack_heatmap = excluded.attack_heatmap, hanging_pieces = excluded.hanging_pieces;
                 """;
             command.Parameters.AddWithValue("$board", appearance.BoardId);
             command.Parameters.AddWithValue("$pieces", appearance.PieceSetId);
@@ -58,7 +65,11 @@ public sealed partial class SqliteChessGameStore(string path) : IChessGameStore,
             command.Parameters.AddWithValue("$muted", appearance.GameplaySoundsMuted);
             command.Parameters.AddWithValue("$pieceInput", (int)appearance.PieceInput);
             command.Parameters.AddWithValue("$animateMoves", appearance.AnimatePieceMoves);
-            return command.ExecuteNonQuery();
+            command.Parameters.AddWithValue("$heatmap", appearance.ShowAttackHeatmap);
+            command.Parameters.AddWithValue("$hanging", appearance.ShowHangingPieces);
+            int changed = command.ExecuteNonQuery();
+            transaction.Commit();
+            return changed;
         }, cancellationToken);
 
     public Task<LocalProfileSelection> ReadProfilesAsync(CancellationToken cancellationToken = default)
@@ -395,6 +406,38 @@ public sealed partial class SqliteChessGameStore(string path) : IChessGameStore,
             version = 16;
         }
 
+        if (version == 16)
+        {
+            MigratePersonalPuzzles(command);
+            version = 17;
+        }
+
+        if (version == 17)
+        {
+            MigrateReviewNotes(command);
+            version = 18;
+        }
+
+        if (version == 18)
+        {
+            command.CommandText = """
+                CREATE TABLE board_aids (
+                    id INTEGER PRIMARY KEY CHECK (id = 1) REFERENCES appearance_settings(id) ON DELETE CASCADE,
+                    attack_heatmap INTEGER NOT NULL CHECK (attack_heatmap IN (0, 1)),
+                    hanging_pieces INTEGER NOT NULL CHECK (hanging_pieces IN (0, 1))
+                );
+                PRAGMA user_version = 19;
+                """;
+            command.ExecuteNonQuery();
+            version = 19;
+        }
+
+        if (version == 19)
+        {
+            MigrateRepertoireReviewStats(command);
+            version = 20;
+        }
+
         if (version != _databaseVersion)
             throw new InvalidDataException($"Unsupported game database version {version}.");
 
@@ -439,6 +482,7 @@ public sealed partial class SqliteChessGameStore(string path) : IChessGameStore,
 [JsonSerializable(typeof(ChessGameSave))]
 [JsonSerializable(typeof(GameReview))]
 [JsonSerializable(typeof(SavedPractice))]
+[JsonSerializable(typeof(PersonalPuzzle))]
 [JsonSerializable(typeof(StockfishOpponent))]
 internal sealed partial class GameSaveJsonContext : JsonSerializerContext
 {

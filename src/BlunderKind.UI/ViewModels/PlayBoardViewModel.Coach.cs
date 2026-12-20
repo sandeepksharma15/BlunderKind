@@ -47,7 +47,7 @@ internal sealed partial class PlayBoardViewModel
     public bool CanSwapSides => IsUntimedPractice && _settings.ComputerOpponent;
 
     private bool IsMatchActionAvailable => Profile is not null && !IsHome && !IsLoading && !IsFinished
-        && !IsPromotionPending && !IsNewGamePending && !IsSavedGamesOpen && !IsProfilesOpen
+        && _guardMove is null && !IsPromotionPending && !IsNewGamePending && !IsSavedGamesOpen && !IsProfilesOpen
         && !IsSettingsOpen && !IsIntroductionOpen;
 
     private bool IsUntimedPractice => IsPractice && IsMatchActionAvailable

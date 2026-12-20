@@ -7,10 +7,18 @@ public sealed record ReviewMistake(int Ply, ChessPosition Before, ChessPosition 
 
 public sealed record GameReview(int Version, string[] Moves, string[] Notation, ChessPosition[] Positions, ReviewMistake[] Mistakes)
 {
-    public const int CurrentVersion = 1;
+    public const int CurrentVersion = 2;
+    public const int DefaultDepth = 11;
+    public const int MinimumDepth = 8;
+    public const int MaximumDepth = 16;
+    public const int MaximumNoteLength = 2000;
+
+    public int Depth { get; init; }
+
+    public ReviewMoveAnalysis?[] Analysis { get; init; } = [];
 
     public bool Matches(ChessGameSave game)
-        => Version == CurrentVersion && Moves is not null && Notation is not null && Positions is not null && Mistakes is not null
+        => (Version == 1 || (Version == CurrentVersion && Analysis?.Length == Moves?.Length)) && Moves is not null && Notation is not null && Positions is not null && Mistakes is not null
             && Moves.SequenceEqual(game.Moves, StringComparer.Ordinal)
             && Notation.Length == Moves.Length && Positions.Length == Moves.Length + 1
             && (game.Settings.StartingFen is null || Positions[0].Fen == game.Settings.StartingFen)
@@ -18,3 +26,26 @@ public sealed record GameReview(int Version, string[] Moves, string[] Notation, 
 }
 
 public sealed record SavedPractice(Guid GameId, DateTimeOffset SavedAt, ReviewMistake Mistake);
+
+public enum ReviewMoveGrade
+{
+    Best,
+    Excellent,
+    Good,
+    Inaccuracy,
+    Mistake,
+    Blunder
+}
+
+public enum ReviewMotif
+{
+    None,
+    AllowedMate,
+    MissedMate,
+    HangingPiece
+}
+
+public sealed record ReviewMoveAnalysis(ReviewMoveGrade Grade, ComputerMoveCandidate Best,
+    ComputerMoveCandidate? Alternative, int? PlayedCentipawns, int? PlayedMateIn, int? CentipawnLoss,
+    string BetterNotation, string[] Refutation, string[] RefutationNotation, ReviewMotif Motif,
+    char? CapturedPiece = null, string? CaptureSquare = null);

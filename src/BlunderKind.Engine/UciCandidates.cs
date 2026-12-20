@@ -3,9 +3,10 @@ using BlunderKind.Application;
 
 namespace BlunderKind.Engine;
 
-internal sealed class UciCandidates(int? targetDepth = null)
+internal sealed class UciCandidates(int? targetDepth = null, bool latestIterationOnly = false)
 {
     private readonly SortedDictionary<int, ComputerMoveCandidate> _moves = [];
+    private int _depth;
 
     public IReadOnlyList<ComputerMoveCandidate> Moves => [.. _moves.Values];
 
@@ -23,6 +24,12 @@ internal sealed class UciCandidates(int? targetDepth = null)
             || Array.IndexOf(parts, "upperbound") >= 0 || Array.IndexOf(parts, "lowerbound") >= 0
             || Parse(parts[rankIndex + 1]) is not { } rank || Parse(parts[scoreIndex + 2]) is not { } score)
             return;
+
+        if (latestIterationOnly && depth != _depth)
+        {
+            _moves.Clear();
+            _depth = depth;
+        }
 
         string move = parts[pvIndex + 1];
         string[] continuation = parts[(pvIndex + 1)..];

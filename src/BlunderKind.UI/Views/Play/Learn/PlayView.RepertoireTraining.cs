@@ -92,6 +92,23 @@ public sealed partial class PlayView
             Dispatcher.UIThread.Post(() => HomeDestinationPage.RepertoireTrainingStatus.BringIntoView(), DispatcherPriority.Background);
     }
 
+    private async Task PlayRepertoireReplyAsync(ChessLessonSession session, int index)
+    {
+        await Task.Delay(TimeSpan.FromMilliseconds(450));
+        if (_lessonSession != session || session.Index != index
+            || session.Exercise is not RepertoireExercise { OpponentReply: { } reply })
+            return;
+
+        session.PlayRepertoireReply();
+        RefreshLessonPrompt(session);
+        LessonPage.LessonFeedback.Text = Translate("RepertoireOpponentPlayed", reply.Notation);
+        PaintLessonBoard(session);
+        RefreshLessonActions(session);
+    }
+
+    private static string RepertoireAccuracy(RepertoireReview review)
+        => Translate("RepertoireFirstTryAccuracy", review.CorrectAttempts, review.Attempts);
+
     private async Task GradeRepertoireCardAsync(ChessLessonSession session, bool recalled)
     {
         if (_repertoireSession is not { } cards || _lastReviewedCard == session.Index)
@@ -105,7 +122,8 @@ public sealed partial class PlayView
         try
         {
             bool saved = await Model.SaveRepertoireReviewAsync(_repertoireProfile, review, item.Previous);
-            status = saved ? Translate("NextRepertoireReview", review.DueAt.ToLocalTime()) : Translate("RepertoireReviewAlreadyScheduled");
+            status = saved ? $"{RepertoireAccuracy(review)}\n{Translate("NextRepertoireReview", review.DueAt.ToLocalTime())}"
+                : Translate("RepertoireReviewAlreadyScheduled");
         }
         catch (Exception error)
         {

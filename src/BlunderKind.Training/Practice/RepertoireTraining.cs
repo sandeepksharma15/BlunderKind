@@ -5,11 +5,14 @@ using BlunderKind.Domain;
 
 namespace BlunderKind.Training;
 
-public sealed record RepertoireCard(string Key, LessonMove Exercise);
+public sealed record RepertoireCard(string Key, RepertoireExercise Exercise);
+
+public sealed record RepertoireReply(string StartingFen, ChessMove Move, string Notation);
 
 public sealed record RepertoireExercise : LessonMove
 {
-    internal RepertoireExercise(ChessPosition position, string[] moves, string savedNotation)
+    internal RepertoireExercise(ChessPosition position, string[] moves, string savedNotation,
+        RepertoireReply? opponentReply, string[] notes)
         : base($"{position.SideToMove} to move. Play a move from your repertoire.",
             moves.Length == 1 ? $"Your saved move is {savedNotation}." : $"Your saved moves are {savedNotation}.",
             position.Fen, moves[0])
@@ -17,16 +20,22 @@ public sealed record RepertoireExercise : LessonMove
         SideToMove = position.SideToMove;
         SavedNotation = savedNotation;
         Alternatives = moves[1..];
+        OpponentReply = opponentReply;
+        Notes = notes;
     }
 
     public ChessColor SideToMove { get; }
 
     public string SavedNotation { get; }
+
+    public RepertoireReply? OpponentReply { get; }
+
+    public IReadOnlyList<string> Notes { get; }
 }
 
 public static class RepertoireTraining
 {
-    private static readonly int[] _days = [1, 3, 7, 14, 30, 60, 120];
+    private static readonly int[] _legacyIntervals = [1, 3, 7, 14, 30, 60, 120];
 
     public static IReadOnlyList<RepertoireCard> Build(IEnumerable<(AnalysisStudy Study, ChessColor Side)> studies)
     {
@@ -46,14 +55,21 @@ public static class RepertoireTraining
                 string positionKey = node.Position.RepetitionKey;
                 if (!cards.TryGetValue(positionKey, out CardPosition? card))
                 {
-                    card = new(node.Position);
+                    RepertoireReply? reply = node.Parent is { } parent && node.Move is ChessMove move
+                        ? new(parent.Position.Fen, move, node.Notation ?? move.Uci) : null;
+                    card = new(node.Position, reply);
                     cards.Add(positionKey, card);
                 }
 
                 foreach (AnalysisNode branch in node.Variations)
                 {
                     if (branch.Move is { } move)
-                        card.Moves.TryAdd(move.Uci, branch.Notation ?? move.Uci);
+                    {
+                        string notation = branch.Notation ?? move.Uci;
+                        card.Moves.TryAdd(move.Uci, notation);
+                        if (!string.IsNullOrWhiteSpace(branch.Note))
+                            card.Notes.TryAdd(move.Uci, $"{notation} · {branch.Note}");
+                    }
                 }
             }
         }
@@ -63,11 +79,24 @@ public static class RepertoireTraining
 
     public static RepertoireReview Schedule(string cardKey, RepertoireReview? previous, bool recalled, DateTimeOffset now)
     {
-        if (!recalled)
-            return new(cardKey, 0, now.AddMinutes(10));
+        SpacedReviewSchedule current = SpacedReviewSchedule.New(now);
+        if (previous is not null)
+        {
+            int interval = previous.IntervalDays;
+            if (interval == 0 && previous.Level > 0)
+                interval = _legacyIntervals[Math.Min(previous.Level - 1, _legacyIntervals.Length - 1)];
 
-        int level = Math.Clamp(previous?.Level ?? 0, 0, _days.Length - 1);
-        return new(cardKey, Math.Min(level + 1, _days.Length), now.AddDays(_days[level]));
+            current = new(previous.EaseFactor, interval, previous.Level, previous.DueAt);
+        }
+
+        SpacedReviewSchedule scheduled = SpacedReviewScheduler.Schedule(current, recalled, now);
+        return new(cardKey, scheduled.Repetitions, scheduled.DueAt)
+        {
+            IntervalDays = scheduled.IntervalDays,
+            EaseFactor = scheduled.EaseFactor,
+            Attempts = (previous?.Attempts ?? 0) + 1,
+            CorrectAttempts = (previous?.CorrectAttempts ?? 0) + (recalled ? 1 : 0)
+        };
     }
 
     private static RepertoireCard CreateCard(CardPosition card)
@@ -76,12 +105,13 @@ public static class RepertoireTraining
         string identity = card.Position.RepetitionKey + "|" + string.Join(' ', moves);
         string key = Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(identity)));
         string notation = string.Join(", ", card.Moves.Values);
-        RepertoireExercise exercise = new(card.Position, moves, notation);
+        RepertoireExercise exercise = new(card.Position, moves, notation, card.OpponentReply, [.. card.Notes.Values]);
         return new(key, exercise);
     }
 
-    private sealed record CardPosition(ChessPosition Position)
+    private sealed record CardPosition(ChessPosition Position, RepertoireReply? OpponentReply)
     {
         public SortedDictionary<string, string> Moves { get; } = [with(StringComparer.Ordinal)];
+        public SortedDictionary<string, string> Notes { get; } = [with(StringComparer.Ordinal)];
     }
 }

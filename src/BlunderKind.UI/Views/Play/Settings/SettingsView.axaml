@@ -64,6 +64,14 @@
                         <CheckBox x:Name="AnimatePieceMoves" Content="{local:Localized AnimatePieceSlides}"
                                   AutomationProperties.AutomationId="animate-piece-moves" />
                     </StackPanel>
+                    <StackPanel Spacing="6">
+                        <CheckBox x:Name="AttackHeatmapToggle" Content="{local:Localized BoardAidHeatmap}"
+                                  AutomationProperties.AutomationId="attack-heatmap" />
+                        <CheckBox x:Name="HangingPiecesToggle" Content="{local:Localized BoardAidHanging}"
+                                  AutomationProperties.AutomationId="hanging-pieces" />
+                        <TextBlock Text="{local:Localized BoardAidPracticeHelp}" TextWrapping="Wrap" Foreground="#BDCBBC" />
+                        <TextBlock Text="{local:Localized BoardAidManualHelp}" TextWrapping="Wrap" Foreground="#BDCBBC" />
+                    </StackPanel>
                     <CheckBox x:Name="MuteGameplaySounds" Content="{local:Localized MuteGameplaySounds}"
                               AutomationProperties.AutomationId="mute-gameplay-sounds" />
                     <Button x:Name="SaveAppearanceButton" Classes="tool primary" Content="{local:Localized SaveAppearance}" IsEnabled="False" AutomationProperties.AutomationId="save-appearance" />

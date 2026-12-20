@@ -78,6 +78,8 @@ public sealed class AnalysisNode
 public sealed partial class AnalysisStudy
 {
     public const int MaximumPgnLength = 512_000;
+    public const int MaximumPgnCollectionLength = 4_096_000;
+    public const int MaximumPgnGames = 200;
     public const string InitialFen = "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1";
     private const int _maximumVariationDepth = 64;
     private static readonly string[] _standardTags = ["Event", "Site", "Date", "Round", "White", "Black", "Result"];
@@ -197,14 +199,84 @@ public sealed partial class AnalysisStudy
         Current = node;
     }
 
+    public static AnalysisStudy FromCompletedGame(Func<string, IChessGame> load, ChessGameSave game,
+        IReadOnlyDictionary<int, string> notes)
+    {
+        ChessOutcome outcome = game.Outcome ?? throw new InvalidOperationException("Choose a completed game.");
+        AnalysisStudy study = new(load, game.Settings.StartingFen ?? InitialFen);
+        study._tags["Date"] = game.UpdatedAt.ToString("yyyy.MM.dd", CultureInfo.InvariantCulture);
+        if (game.Settings.ResolveOpponent()?.Name is { } opponent)
+        {
+            string tag = game.Settings.PlayerColor == ChessColor.White ? "Black" : "White";
+            study._tags[tag] = opponent.Replace("\\", "\\\\").Replace("\"", "\\\"");
+        }
+
+        study._tags["Result"] = outcome.Winner switch
+        {
+            ChessColor.White => "1-0",
+            ChessColor.Black => "0-1",
+            _ => "1/2-1/2"
+        };
+        if (game.Settings.Chess960Index.HasValue)
+            study._tags["Variant"] = "Chess960";
+
+        for (int index = 0; index < game.Moves.Length; index++)
+        {
+            if (!study.TryPlay(new(game.Moves[index])))
+                throw new InvalidDataException("The saved game contains an illegal move.");
+
+            if (notes.TryGetValue(index + 1, out string? note))
+                study.AnnotateCurrentMove(note, 0);
+        }
+
+        return study;
+    }
+
     public static AnalysisStudy FromPgn(Func<string, IChessGame> load, string pgn)
     {
         if (string.IsNullOrWhiteSpace(pgn) || pgn.Length > MaximumPgnLength)
             throw new FormatException("Choose one PGN game up to 512,000 characters.");
 
-        Dictionary<string, string> tags = [with(StringComparer.Ordinal)];
-        List<string> openingComments = [];
+        int offset = pgn[0] == '\uFEFF' ? 1 : 0;
+        return ReadPgnGame(load, pgn, ref offset, collection: false, CancellationToken.None);
+    }
+
+    public static IReadOnlyList<AnalysisStudy> FromPgnCollection(Func<string, IChessGame> load, string pgn,
+        CancellationToken cancellationToken = default)
+    {
+        if (string.IsNullOrWhiteSpace(pgn) || pgn.Length > MaximumPgnCollectionLength)
+            throw new FormatException("Choose a PGN file up to 4,096,000 characters.");
+
+        int offset = pgn[0] == '\uFEFF' ? 1 : 0;
+        List<AnalysisStudy> games = [];
+        while ((offset = SkipTrivia(pgn, offset)) < pgn.Length)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            if (games.Count == MaximumPgnGames)
+                throw new FormatException("Choose a PGN file with at most 200 games.");
+
+            int start = offset;
+            games.Add(ReadPgnGame(load, pgn, ref offset, collection: true, cancellationToken));
+            if (offset - start > MaximumPgnLength)
+                throw new FormatException("Each PGN game must fit within 512,000 characters.");
+        }
+
+        if (games.Count == 0)
+            throw new FormatException("Choose a PGN file with at least one game.");
+
+        return games;
+    }
+
+    public static IReadOnlyDictionary<string, string> ReadPgnTags(string pgn)
+    {
         int offset = pgn.Length > 0 && pgn[0] == '\uFEFF' ? 1 : 0;
+        return ReadHeaders(pgn, ref offset, []).ToDictionary(tag => tag.Key,
+            tag => Regex.Replace(tag.Value, """\\(["\\])""", "$1"), StringComparer.Ordinal);
+    }
+
+    private static Dictionary<string, string> ReadHeaders(string pgn, ref int offset, List<string> openingComments)
+    {
+        Dictionary<string, string> tags = [with(StringComparer.Ordinal)];
         while (true)
         {
             offset = SkipTrivia(pgn, offset);
@@ -224,6 +296,14 @@ public sealed partial class AnalysisStudy
             offset += comment.Length;
         }
 
+        return tags;
+    }
+
+    private static AnalysisStudy ReadPgnGame(Func<string, IChessGame> load, string pgn, ref int offset, bool collection,
+        CancellationToken cancellationToken)
+    {
+        List<string> openingComments = [];
+        Dictionary<string, string> tags = ReadHeaders(pgn, ref offset, openingComments);
         if (tags.GetValueOrDefault("SetUp") == "1" && !tags.ContainsKey("FEN"))
             throw new FormatException("The PGN setup tag requires a FEN position.");
 
@@ -257,6 +337,7 @@ public sealed partial class AnalysisStudy
         bool startingVariation = false;
         while ((offset = SkipTrivia(pgn, offset)) < pgn.Length)
         {
+            cancellationToken.ThrowIfCancellationRequested();
             Match token = PgnToken().Match(pgn, offset);
             if (!token.Success)
                 throw new FormatException("The PGN contains an invalid token.");
@@ -299,7 +380,7 @@ public sealed partial class AnalysisStudy
                 if (resume.Count == 0)
                 {
                     study._tags["Result"] = value;
-                    ReadTrailingComments(pgn, offset, current);
+                    ReadTrailingComments(pgn, ref offset, current, collection);
 
                     break;
                 }
@@ -417,13 +498,18 @@ public sealed partial class AnalysisStudy
         return match.Success ? offset + match.Length : offset;
     }
 
-    private static void ReadTrailingComments(string pgn, int offset, AnalysisNode current)
+    private static void ReadTrailingComments(string pgn, ref int offset, AnalysisNode current, bool collection)
     {
         while ((offset = SkipTrivia(pgn, offset)) < pgn.Length)
         {
             Match token = PgnToken().Match(pgn, offset);
             if (!token.Groups["comment"].Success)
+            {
+                if (collection)
+                    return;
+
                 throw new FormatException("Import one PGN game at a time.");
+            }
 
             ReadBoardComment(current, ReadComment(token.Value));
             offset += token.Length;

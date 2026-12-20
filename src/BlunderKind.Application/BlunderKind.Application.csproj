@@ -5,5 +5,6 @@
 
   <ItemGroup>
     <ProjectReference Include="../BlunderKind.Domain/BlunderKind.Domain.csproj" />
+    <EmbeddedResource Include="Engines/StockfishOpponents.json" LogicalName="BlunderKind.Application.StockfishOpponents.json" />
   </ItemGroup>
 </Project>

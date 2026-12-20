@@ -6,12 +6,19 @@ namespace BlunderKind.Intelligence;
 public static class PersonalityMoveSelector
 {
     public static string Choose(StockfishOpponent opponent, ComputerMoveCandidates search, IReadOnlyList<char> pieces,
-        IReadOnlyList<ChessMove> legalMoves, Random random)
+        IReadOnlyList<ChessMove> legalMoves, Random random, Func<string, bool>? givesCheck = null)
     {
         ComputerMoveCandidate? best = search.Candidates.FirstOrDefault(candidate => candidate.Move == search.BestMove);
         if (best is null || best.MateIn.HasValue)
             return search.BestMove;
 
+        int checkBonus = opponent.Style switch
+        {
+            OpponentStyle.Gambler => 28,
+            OpponentStyle.Opportunist => 18,
+            OpponentStyle.Tactician => 34,
+            _ => 0
+        };
         string selected = search.BestMove;
         int highest = int.MinValue;
         foreach (ComputerMoveCandidate candidate in search.Candidates)
@@ -22,6 +29,8 @@ public static class PersonalityMoveSelector
 
             int score = candidate.Centipawns + StyleBonus(opponent.Style, candidate.Move, pieces)
                 + random.Next(opponent.Variation);
+            if (checkBonus > 0 && givesCheck?.Invoke(candidate.Move) == true)
+                score += checkBonus;
             if (score > highest)
             {
                 highest = score;

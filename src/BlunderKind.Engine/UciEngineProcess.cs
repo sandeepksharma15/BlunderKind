@@ -120,8 +120,8 @@ public sealed class UciEngineProcess : IAsyncDisposable
     }
 
     internal Task<string> FindPositionMoveAsync(string fen, int depth, Action<string> onSearchInfo,
-        CancellationToken cancellationToken)
-        => FindMoveAsync(fen, [], depth, onSearchInfo, null, cancellationToken);
+        IReadOnlyList<string>? searchMoves, CancellationToken cancellationToken)
+        => FindMoveAsync(fen, [], depth, onSearchInfo, searchMoves, cancellationToken);
 
     private async Task<string> SearchAsync(string position, int? depth, Action<string>? onSearchInfo,
         IReadOnlyList<string>? searchMoves, CancellationToken cancellationToken, TimeSpan? moveTime)

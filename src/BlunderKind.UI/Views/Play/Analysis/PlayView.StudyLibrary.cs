@@ -69,14 +69,18 @@ public sealed partial class PlayView
         HomeDestinationPage.StudyLibraryStatus.Text = Translate("LoadingStudies");
         try
         {
-            IReadOnlyList<AnalysisStudyEntry> entries = await Model.ReadAnalysisLibraryAsync(profile.Id, loading.Token);
+            GameLibraryFilter? filter = _gameLibraryFilter;
+            IReadOnlyList<GameLibraryStudy> entries = await Model.ReadGameLibraryStudiesAsync(profile.Id, loading.Token);
             if (loading.IsCancellationRequested || Model.Profile?.Id != profile.Id)
                 return;
 
-            HomeDestinationPage.StudyLibraryStatus.Text = entries.All(entry => entry.RepertoireSide is not null) ? Translate("SavedStudiesHere") : null;
+            HomeDestinationPage.StudyLibraryStatus.Text = null;
             for (int index = 0; index < entries.Count; index++)
             {
-                AnalysisStudyEntry entry = entries[index];
+                GameLibraryStudy item = entries[index];
+                AnalysisStudyEntry entry = item.Study;
+                if (entry.RepertoireSide is null && filter?.Matches(item.Metadata) == false)
+                    continue;
                 Button button = new() { Content = new TextBlock { Text = entry.Name, TextWrapping = Avalonia.Media.TextWrapping.Wrap },
                     Tag = entry, Classes = { "tool" } };
                 AutomationProperties.SetAutomationId(button, $"study-library-entry-{index + 1}");
@@ -90,6 +94,9 @@ public sealed partial class PlayView
                 };
                 collection.Children.Add(button);
             }
+
+            if (HomeDestinationPage.StudyLibraryEntries.Children.Count == 0)
+                HomeDestinationPage.StudyLibraryStatus.Text = Translate(filter is null ? "SavedStudiesHere" : "LibraryNoStudiesMatch");
         }
         catch (OperationCanceledException) when (loading.IsCancellationRequested)
         {

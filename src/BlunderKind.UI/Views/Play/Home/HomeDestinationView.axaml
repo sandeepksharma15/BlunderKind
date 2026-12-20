@@ -36,6 +36,10 @@
             <Button x:Name="RepertoireTrainingButton" Classes="home-action" Content="{local:Localized RepertoirePractice}" AutomationProperties.AutomationId="learn-repertoire-practice" />
             <TextBlock x:Name="RepertoireTrainingStatus" IsVisible="False" TextWrapping="Wrap" Foreground="#BDCBBC"
                        AutomationProperties.LiveSetting="Polite" AutomationProperties.AutomationId="repertoire-training-status" />
+            <Button x:Name="PersonalPuzzlesButton" Classes="home-action" Content="{local:Localized PersonalPuzzles}"
+                    AutomationProperties.AutomationId="learn-personal-puzzles" />
+            <TextBlock x:Name="PersonalPuzzleStatus" IsVisible="False" TextWrapping="Wrap" Foreground="#BDCBBC"
+                       AutomationProperties.LiveSetting="Polite" AutomationProperties.AutomationId="personal-puzzle-status" />
             <Button x:Name="SavedPracticeButton" Classes="home-action" Content="{local:Localized SavedPractice}" AutomationProperties.AutomationId="learn-saved-practice" />
         </StackPanel>
         <StackPanel x:Name="SavedPracticeLibrary" IsVisible="False" Spacing="8">
@@ -44,6 +48,54 @@
             <StackPanel x:Name="SavedPracticeEntries" Spacing="8" />
         </StackPanel>
         <StackPanel x:Name="ReviewLibrary" IsVisible="False" Spacing="10">
+            <WrapPanel ItemSpacing="6" LineSpacing="6">
+                <Button x:Name="ImportLibraryPgnButton" Classes="tool" Content="{local:Localized LibraryImportPgn}"
+                        AutomationProperties.AutomationId="library-import-pgn" />
+            </WrapPanel>
+            <TextBlock x:Name="LibraryImportStatus" IsVisible="False" TextWrapping="Wrap" Foreground="#BDCBBC"
+                       AutomationProperties.LiveSetting="Polite" AutomationProperties.AutomationId="library-import-status" />
+            <Expander Header="{local:Localized LibrarySearchTitle}" AutomationProperties.AutomationId="library-filters">
+                <StackPanel Spacing="8">
+                    <TextBox x:Name="LibrarySearchQuery" PlaceholderText="{local:Localized LibrarySearchHint}" MaxLength="120"
+                             AutomationProperties.Name="{local:Localized LibrarySearchHint}" AutomationProperties.AutomationId="library-search" />
+                    <WrapPanel ItemSpacing="6" LineSpacing="6">
+                        <StackPanel Spacing="3">
+                            <TextBlock Text="{local:Localized LibraryFromDate}" />
+                            <DatePicker x:Name="LibraryFromDate" AutomationProperties.Name="{local:Localized LibraryFromDate}"
+                                        AutomationProperties.AutomationId="library-from-date" />
+                        </StackPanel>
+                        <StackPanel Spacing="3">
+                            <TextBlock Text="{local:Localized LibraryToDate}" />
+                            <DatePicker x:Name="LibraryToDate" AutomationProperties.Name="{local:Localized LibraryToDate}"
+                                        AutomationProperties.AutomationId="library-to-date" />
+                        </StackPanel>
+                    </WrapPanel>
+                    <WrapPanel ItemSpacing="6" LineSpacing="6">
+                        <ComboBox x:Name="LibraryResultPicker" SelectedIndex="0" AutomationProperties.Name="{local:Localized LibraryResultLabel}"
+                                  AutomationProperties.AutomationId="library-result">
+                            <ComboBoxItem Content="{local:Localized LibraryAnyResult}" />
+                            <ComboBoxItem Content="{local:Localized LibraryWhiteWon}" />
+                            <ComboBoxItem Content="{local:Localized LibraryBlackWon}" />
+                            <ComboBoxItem Content="{local:Localized LibraryDraw}" />
+                            <ComboBoxItem Content="{local:Localized LibraryUnknownResult}" />
+                        </ComboBox>
+                        <ComboBox x:Name="LibraryAnalysisPicker" SelectedIndex="0" AutomationProperties.Name="{local:Localized LibraryAnalysisLabel}"
+                                  AutomationProperties.AutomationId="library-analysis-filter">
+                            <ComboBoxItem Content="{local:Localized LibraryAnyAnalysis}" />
+                            <ComboBoxItem Content="{local:Localized LibraryReviewed}" />
+                            <ComboBoxItem Content="{local:Localized LibraryUnreviewed}" />
+                        </ComboBox>
+                    </WrapPanel>
+                    <WrapPanel ItemSpacing="6" LineSpacing="6">
+                        <Button x:Name="ApplyLibraryFiltersButton" Classes="tool primary" Content="{local:Localized LibraryApplyFilters}"
+                                AutomationProperties.AutomationId="library-apply-filters" />
+                        <Button x:Name="ClearLibraryFiltersButton" Classes="tool" Content="{local:Localized LibraryClearFilters}"
+                                AutomationProperties.AutomationId="library-clear-filters" />
+                    </WrapPanel>
+                    <TextBlock x:Name="LibraryFilterStatus" IsVisible="False" TextWrapping="Wrap" Foreground="#BDCBBC"
+                               AutomationProperties.LiveSetting="Polite" />
+                </StackPanel>
+            </Expander>
             <TextBlock Text="{local:Localized AnalysisLibrary}" FontFamily="Georgia, serif" FontSize="21" />
             <WrapPanel ItemSpacing="6" LineSpacing="6">
                 <Button x:Name="OpenStudyButton" Classes="primary" Content="{local:Localized AnalysisBoard}"
@@ -74,6 +126,10 @@
             <TextBlock Text="{local:Localized CompletedGames}" FontFamily="Georgia, serif" FontSize="21" />
             <TextBlock x:Name="ReviewLibraryStatus" TextWrapping="Wrap" Foreground="#BDCBBC"
                        AutomationProperties.AutomationId="review-library-status" />
+            <CheckBox x:Name="OpenReviewWithReflection" Content="{local:Localized ReviewReflectFirst}"
+                      AutomationProperties.AutomationId="open-review-with-reflection" />
+            <CheckBox x:Name="OpenReviewInPractice" Content="{local:Localized OpenReviewInPractice}"
+                      AutomationProperties.AutomationId="open-review-in-practice" />
             <StackPanel x:Name="ReviewLibraryGames" Spacing="8" />
         </StackPanel>
         <Border x:Name="HomeProgressPanel" Classes="panel" IsVisible="False">
@@ -83,6 +139,13 @@
                 <TextBlock x:Name="HomeProgressSummary" FontFamily="Georgia, serif" FontSize="23"
                            TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite"
                            AutomationProperties.AutomationId="progress-summary" />
+                <TextBlock Text="{local:Localized ReviewWeaknessTop}" FontFamily="Georgia, serif" FontSize="21" />
+                <TextBlock x:Name="WeaknessStatus" TextWrapping="Wrap" Foreground="#BDCBBC" AutomationProperties.LiveSetting="Polite"
+                           AutomationProperties.AutomationId="progress-weakness-status" />
+                <StackPanel x:Name="WeaknessEntries" Spacing="8" />
+                <Expander x:Name="WeaknessDetails" Header="{local:Localized ReviewWeaknessDetails}" IsVisible="False">
+                    <StackPanel x:Name="WeaknessBreakdown" Spacing="6" />
+                </Expander>
                 <StackPanel x:Name="HomeProgressHistory" Spacing="10" />
             </StackPanel>
         </Border>

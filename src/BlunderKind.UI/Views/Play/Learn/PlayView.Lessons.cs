@@ -71,6 +71,8 @@ public sealed partial class PlayView
     {
         if (returnButton != HomeDestinationPage.RepertoireTrainingButton)
             CancelRepertoireTrainingLoad();
+        if (_personalPuzzleSession is null)
+            CancelPersonalPuzzleLoad();
 
         if (_lessonSquares.Count == 0)
             CreateTrainingSquares(LessonPage.LessonSquares, _lessonSquares, LessonSquare_Click, "lesson");
@@ -78,13 +80,15 @@ public sealed partial class PlayView
         _lessonReturnButton = returnButton;
         _trackedLessonKey = TrackKey(returnButton);
         LessonPage.LessonTrackTitle.Text = title;
-        LessonPage.LessonPicker.IsVisible = returnButton != HomeDestinationPage.RepertoireTrainingButton;
+        LessonPage.LessonPicker.IsVisible = returnButton != HomeDestinationPage.RepertoireTrainingButton
+            && _personalPuzzleSession is null;
         LessonPage.TacticalPiecePicker.IsVisible = returnButton == HomeDestinationPage.TacticalDrillsButton;
         LessonPage.FenChallengeSetup.IsVisible = returnButton == HomeDestinationPage.FenChallengesButton;
         SelectLessonList(lessons, selected);
 
         LessonPage.Offset = default;
         Refresh();
+        LessonPage.CloseLessonButton.Content = Translate(_homeDestination == "Progress" ? "BackToProgress" : "BackToLearn");
         LessonPage.CloseLessonButton.Focus();
     }
 
@@ -104,6 +108,7 @@ public sealed partial class PlayView
         _lessonSession = null;
         _trackedLessonKey = null;
         _repertoireSession = null;
+        _personalPuzzleSession = null;
         ClearLessonSelection();
         LessonPage.LessonPicker.ItemsSource = null;
         Refresh();
@@ -143,15 +148,20 @@ public sealed partial class PlayView
             return;
 
         ClearLessonSelection();
+        bool previewReply = session.BeginRepertoireReply();
         RefreshLessonPrompt(session);
         LessonPage.RepertoireReviewStatus.Text = null;
-        LessonPage.RepertoireReviewStatus.IsVisible = _repertoireSession is not null;
+        LessonPage.RepertoireReviewStatus.IsVisible = _repertoireSession is not null || _personalPuzzleSession is not null;
         if (_repertoireSession is { } cards)
+        {
             LessonPage.LessonInstruction.Text = Translate("PracticePositionCounter", session.Index + 1, cards.Count);
+            if (cards[session.Index].Previous is { Attempts: > 0 } previous)
+                LessonPage.RepertoireReviewStatus.Text = RepertoireAccuracy(previous);
+        }
         else if (session.Exercise is LessonPuzzle)
             LessonPage.LessonInstruction.Text = Translate("PuzzleCounterWithInstruction", session.Index + 1, session.Lesson.Exercises.Count,
                 LessonText.Translate(session.Lesson.Instruction));
-        LessonPage.LessonFeedback.Text = session.Exercise is LessonMove ? Translate("SelectPieceThenDestination") : null;
+        LessonPage.LessonFeedback.Text = session.Exercise is LessonMove && !previewReply ? Translate("SelectPieceThenDestination") : null;
         LessonPage.LessonBoardFrame.IsVisible = session.Position is not null;
         LessonPage.LessonChoices.Children.Clear();
         if (session.Exercise is LessonChoice choice)
@@ -174,6 +184,8 @@ public sealed partial class PlayView
 
         RefreshLessonActions(session);
         PaintLessonBoard(session);
+        if (previewReply)
+            _ = PlayRepertoireReplyAsync(session, session.Index);
     }
 
     private void PaintLessonBoard(ChessLessonSession session)
@@ -189,7 +201,7 @@ public sealed partial class PlayView
             bool selected = square.Name == _lessonSource;
             bool answer = session.Answered && session.Exercise is LessonSquare question && square.Name == question.Square;
             square.Button.Background = TileBrush(square.Light ? theme.Light : theme.Dark);
-            square.Button.IsHitTestVisible = !session.Answered && session.Exercise is not LessonChoice;
+            square.Button.IsHitTestVisible = !session.Answered && !session.IsRepertoireReplyPending && session.Exercise is not LessonChoice;
             square.Piece.Source = PieceImage(piece);
             square.Highlight.Background = selected ? _selectedTint : answer ? _coachTint : null;
             string state = selected ? Translate("SelectedSquare") : answer ? Translate("AnswerSquare") : "";
@@ -199,7 +211,8 @@ public sealed partial class PlayView
 
     private void RefreshLessonPrompt(ChessLessonSession session)
     {
-        LessonPage.LessonPrompt.Text = session.StudyingDiagram ? Translate("StudyStartingBoard") : LessonText.Prompt(session.Exercise);
+        LessonPage.LessonPrompt.Text = session.IsRepertoireReplyPending ? Translate("RepertoirePlayingReply")
+            : session.StudyingDiagram ? Translate("StudyStartingBoard") : LessonText.Prompt(session.Exercise);
         LessonPage.VisualizationMoves.IsVisible = session.VisualizationMoves.Count > 0;
         LessonPage.VisualizationMoves.Text = string.Join("  ·  ", session.VisualizationMoves);
     }
@@ -234,7 +247,7 @@ public sealed partial class PlayView
 
     private void LessonSquare_Click(object? sender, RoutedEventArgs e)
     {
-        if (_lessonSession is not { Answered: false } session || sender is not Button { Tag: int index })
+        if (_lessonSession is not { Answered: false, IsRepertoireReplyPending: false } session || sender is not Button { Tag: int index })
             return;
 
         string target = _lessonSquares[index].Name;
@@ -322,6 +335,7 @@ public sealed partial class PlayView
     private void CheckLessonAnswer(ChessLessonSession session, bool correct)
     {
         _ = GradeRepertoireCardAsync(session, correct);
+        _ = GradePersonalPuzzleAsync(session, correct);
         if (correct && !session.Answered)
         {
             ClearLessonSelection();
@@ -331,6 +345,7 @@ public sealed partial class PlayView
         }
 
         LessonPage.LessonFeedback.Text = correct ? Translate("CorrectWithExplanation", LessonText.Explanation(session.Exercise))
+            : session.Exercise is RepertoireExercise ? Translate("RepertoireOutOfBook", LessonText.Explanation(session.Exercise))
             : Translate("TryAgain");
         if (correct)
             FinishLessonExercise(session);
@@ -338,10 +353,11 @@ public sealed partial class PlayView
 
     private void RevealLessonAnswer_Click(object? sender, RoutedEventArgs e)
     {
-        if (_lessonSession is not { Answered: false } session)
+        if (_lessonSession is not { Answered: false, IsRepertoireReplyPending: false } session)
             return;
 
         _ = GradeRepertoireCardAsync(session, recalled: false);
+        _ = GradePersonalPuzzleAsync(session, recalled: false);
         session.Reveal();
         LessonPage.LessonFeedback.Text = LessonText.Explanation(session.Exercise);
         FinishLessonExercise(session);
@@ -363,10 +379,11 @@ public sealed partial class PlayView
     {
         LessonPage.ToggleLessonDiagram.IsVisible = session.Exercise is LessonVisualization && !session.Answered;
         LessonPage.ToggleLessonDiagram.Content = session.StudyingDiagram ? Translate("HidePieces") : Translate("StudyStartingBoardAgain");
-        LessonPage.RevealLessonAnswer.IsVisible = !session.Answered && !session.StudyingDiagram;
+        LessonPage.RevealLessonAnswer.IsVisible = !session.Answered && !session.StudyingDiagram && !session.IsRepertoireReplyPending;
         LessonPage.NextLessonExercise.IsVisible = session.Answered;
+        bool scheduledPractice = _repertoireSession is not null || _personalPuzzleSession is not null;
         bool hasNextLesson = LessonPage.LessonPicker.SelectedIndex + 1 < LessonPage.LessonPicker.ItemCount;
-        LessonPage.NextLessonExercise.Content = (_repertoireSession is not null, session.Exercise is LessonPuzzle,
+        LessonPage.NextLessonExercise.Content = (scheduledPractice, session.Exercise is LessonPuzzle,
             session.IsLastExercise, hasNextLesson) switch
         {
             (true, _, false, _) => Translate("NextPosition"),

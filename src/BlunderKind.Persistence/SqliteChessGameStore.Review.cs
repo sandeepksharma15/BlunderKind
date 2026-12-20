@@ -30,22 +30,81 @@ public sealed partial class SqliteChessGameStore
             }
         }, cancellationToken);
 
-    public Task SaveReviewAsync(Guid profileId, Guid gameId, GameReview review, CancellationToken cancellationToken = default)
+    public Task<IReadOnlySet<Guid>> ReadReviewedGameIdsAsync(Guid profileId, CancellationToken cancellationToken = default)
+        => RunAsync<IReadOnlySet<Guid>>(() =>
+        {
+            using SqliteConnection connection = Open();
+            using SqliteCommand command = connection.CreateCommand();
+            command.CommandText = """
+                SELECT r.game_id FROM game_reviews AS r JOIN chess_saves AS g ON g.id = r.game_id
+                WHERE g.profile_id = $profile AND g.finished = 1
+                """;
+            command.Parameters.AddWithValue("$profile", profileId.ToString("D"));
+            using SqliteDataReader rows = command.ExecuteReader();
+            HashSet<Guid> reviewed = [];
+            while (rows.Read())
+                reviewed.Add(Guid.Parse(rows.GetString(0)));
+
+            return reviewed;
+        }, cancellationToken);
+
+    public Task<IReadOnlyList<ReviewWeakness>> ReadReviewWeaknessesAsync(Guid profileId, CancellationToken cancellationToken = default)
         => RunAsync(() =>
         {
             using SqliteConnection connection = Open();
             using SqliteCommand command = connection.CreateCommand();
             command.CommandText = """
-                INSERT INTO game_reviews (game_id, data)
-                SELECT id, $data FROM chess_saves WHERE id = $game AND profile_id = $profile AND finished = 1
-                ON CONFLICT(game_id) DO UPDATE SET data = excluded.data
+                SELECT g.data, r.data FROM game_reviews AS r JOIN chess_saves AS g ON g.id = r.game_id
+                WHERE g.profile_id = $profile AND g.finished = 1
+                """;
+            command.Parameters.AddWithValue("$profile", profileId.ToString("D"));
+            using SqliteDataReader rows = command.ExecuteReader();
+            ReviewWeaknesses weaknesses = new();
+            while (rows.Read())
+            {
+                cancellationToken.ThrowIfCancellationRequested();
+                try
+                {
+                    if (JsonSerializer.Deserialize(rows.GetString(0), GameSaveJsonContext.Default.ChessGameSave) is { } game
+                        && JsonSerializer.Deserialize(rows.GetString(1), GameSaveJsonContext.Default.GameReview) is { } review)
+                        weaknesses.Add(game, review);
+                }
+                catch (JsonException)
+                {
+                    // A damaged cached review should not hide results from other games.
+                }
+            }
+
+            return weaknesses.Summarize();
+        }, cancellationToken);
+
+    public Task SaveReviewAsync(Guid profileId, Guid gameId, GameReview review, CancellationToken cancellationToken = default)
+        => RunAsync(() =>
+        {
+            using SqliteConnection connection = Open();
+            using SqliteTransaction transaction = connection.BeginTransaction();
+            using SqliteCommand command = connection.CreateCommand();
+            command.Transaction = transaction;
+            command.CommandText = """
+                SELECT data FROM chess_saves WHERE id = $game AND profile_id = $profile AND finished = 1
                 """;
             command.Parameters.AddWithValue("$profile", profileId.ToString("D"));
             command.Parameters.AddWithValue("$game", gameId.ToString("D"));
-            command.Parameters.AddWithValue("$data", JsonSerializer.Serialize(review, GameSaveJsonContext.Default.GameReview));
-            if (command.ExecuteNonQuery() != 1)
+            if (command.ExecuteScalar() is not string data
+                || JsonSerializer.Deserialize(data, GameSaveJsonContext.Default.ChessGameSave) is not { } game)
                 throw new InvalidOperationException("The completed game is unavailable on this profile.");
 
+            command.CommandText = """
+                INSERT INTO game_reviews (game_id, data) VALUES ($game, $data)
+                ON CONFLICT(game_id) DO UPDATE SET data = excluded.data
+                """;
+            command.Parameters.Clear();
+            command.Parameters.AddWithValue("$game", gameId.ToString("D"));
+            command.Parameters.AddWithValue("$data", JsonSerializer.Serialize(review, GameSaveJsonContext.Default.GameReview));
+            command.ExecuteNonQuery();
+
+            SeedPersonalPuzzles(connection, transaction, profileId, game with { Id = gameId }, review, cancellationToken);
+            transaction.Commit();
             return true;
         }, cancellationToken);
 

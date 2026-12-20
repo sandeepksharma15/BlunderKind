@@ -259,6 +259,13 @@ public sealed partial class PlayView : UserControl
         PlayScroll.BoardTurnMarker.Background = Model.IsWhiteTurn ? _parchment : _ink;
         PlayScroll.BoardTurnMarker.BorderBrush = Model.IsWhiteTurn ? _ink : _parchment;
 
+        RefreshCandidateArrows();
+        bool heatmap = Model.IsPractice && AttackHeatmapEnabled;
+        bool hanging = Model.IsPractice && HangingPiecesEnabled;
+        BoardVision vision = heatmap || hanging ? Model.CurrentBoardVision : default;
+        PlayScroll.VisionOverlay.SetVision(new(heatmap ? vision.White : 0, heatmap ? vision.Black : 0,
+            hanging ? vision.Hanging : 0), Model.IsFlipped);
+
         string? last = Model.LastMove?.Uci;
         IReadOnlyList<ComputerMoveCandidate> lines = Model.PracticeLines;
         LastMoveIndicator indicator = CurrentLastMoveIndicator;
@@ -300,7 +307,9 @@ public sealed partial class PlayView : UserControl
             string suggestion = suggested ? Translate("CoachSuggestion") : string.Empty;
             string lastMove = !previous ? string.Empty : last![..2] == square
                 ? Translate("LastMoveOrigin") : Translate("LastMoveDestination");
-            AutomationProperties.SetName(visual.Button, $"{square}, {PieceName(piece)}{check}{suffix}{suggestion}{advice}{lastMove}");
+            int boardIndex = Model.IsFlipped ? 63 - index : index;
+            string threat = hanging && (vision.Hanging & (1UL << boardIndex)) != 0 ? Translate("BoardAidHangingSquare") : "";
+            AutomationProperties.SetName(visual.Button, $"{square}, {PieceName(piece)}{check}{suffix}{suggestion}{advice}{lastMove}{threat}");
             AutomationProperties.SetAutomationId(visual.Button, $"square-{square}");
         }
 
@@ -454,6 +463,7 @@ public sealed partial class PlayView : UserControl
                 });
             }
             _pendingStartingFen = null;
+            _pendingSparring = false;
             return;
         }
 
@@ -634,6 +644,13 @@ public sealed partial class PlayView : UserControl
         if (e.Key == Key.Escape && HomeDestinationPage.IsVisible)
         {
             CloseHomeDestination();
+            e.Handled = true;
+            return;
+        }
+
+        if (e.Key == Key.Escape && Model.HasPendingGuardMove)
+        {
+            DeclineGuardMove_Click(this, e);
             e.Handled = true;
             return;
         }

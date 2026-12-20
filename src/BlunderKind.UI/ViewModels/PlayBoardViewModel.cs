@@ -36,6 +36,7 @@ internal sealed partial class PlayBoardViewModel
     private IReadOnlyList<ChessMove> _legalMoves = [];
     private ChessMove[] _promotionMoves = [];
     private char[] _pieces = [];
+    private BoardVision? _boardVision;
     private ChessColor _turn;
 
     #endregion
@@ -127,6 +128,10 @@ internal sealed partial class PlayBoardViewModel
     public bool IsWhiteTurn => _turn == ChessColor.White;
 
     public ChessPosition StartingPosition { get; private set; }
+
+    public int PositionRevision { get; private set; }
+
+    public BoardVision CurrentBoardVision => _boardVision ??= BoardVision.FromPieces(_pieces);
 
     public GameSettings Settings => _settings;
 
@@ -418,7 +423,7 @@ internal sealed partial class PlayBoardViewModel
 
             if (candidates.Length == 1)
             {
-                Play(candidates[0]);
+                SubmitPlayerMove(candidates[0]);
                 return;
             }
 
@@ -443,7 +448,7 @@ internal sealed partial class PlayBoardViewModel
         {
             if (move.Uci[^1] == piece)
             {
-                Play(move);
+                SubmitPlayerMove(move);
                 return;
             }
         }
@@ -453,6 +458,12 @@ internal sealed partial class PlayBoardViewModel
     {
         if (IsLoading && IsProfilesOpen)
             return;
+
+        if (_guardMove is not null)
+        {
+            DeclineGuardMove();
+            return;
+        }
 
         if (PendingMatchDecision is not null)
             PendingMatchDecision = null;
@@ -486,6 +497,7 @@ internal sealed partial class PlayBoardViewModel
 
         ClearCoach();
         ClearBlunderAlert();
+        ClearBlunderGuard();
         ClearPracticeAnalysis();
         CancelDrawOffer();
         IsNewGamePending = true;
@@ -525,6 +537,7 @@ internal sealed partial class PlayBoardViewModel
         if (IsLoading || Profile is not { } profile)
             return;
 
+        ClearBlunderGuard();
         IsSavedGamesOpen = true;
         SavedGames = [];
         Publish();
@@ -584,6 +597,7 @@ internal sealed partial class PlayBoardViewModel
             return;
 
         ProfileError = null;
+        ClearBlunderGuard();
         IsProfilesOpen = true;
         Publish();
     }
@@ -930,11 +944,19 @@ internal sealed partial class PlayBoardViewModel
 
         char[] pieces = _pieces;
         IReadOnlyList<ChessMove> legalMoves = _legalMoves;
+        string? practiceFen = IsPractice ? _game.Position.Fen : null;
         ComputerMoveCandidates search = _settings.ComputerThinkSeconds is int personalitySeconds
             ? await SearchTimedAsync(engine, moves, new(personalitySeconds, opponent.Depth, opponent.CandidateCount), cancellationToken)
             : await findCandidates(moves, opponent.Depth, opponent.CandidateCount, cancellationToken);
         cancellationToken.ThrowIfCancellationRequested();
-        return PersonalityMoveSelector.Choose(opponent, search, pieces, legalMoves, Random.Shared);
+        return PersonalityMoveSelector.Choose(opponent, search, pieces, legalMoves, Random.Shared,
+            practiceFen is null ? null : GivesCheck);
+
+        bool GivesCheck(string move)
+        {
+            IChessGame board = _loadPosition(practiceFen!);
+            return board.TryPlay(new(move)) && board.IsInCheck;
+        }
     }
 
     private static Task<ComputerMoveCandidates> SearchTimedAsync(ComputerEngine engine, string[] moves,
@@ -961,6 +983,7 @@ internal sealed partial class PlayBoardViewModel
         ClearCoach();
         ClearPracticeAnalysis();
         CancelDrawOffer();
+        ClearBlunderGuard();
         if (!keepBlunderAlert)
             ClearBlunderAlert();
 
@@ -1086,6 +1109,8 @@ internal sealed partial class PlayBoardViewModel
         ChessPosition position = _game.Position;
         _turn = position.SideToMove;
         _pieces = position.ReadPieces();
+        _boardVision = null;
+        PositionRevision++;
 
         _legalMoves = _game.GetLegalMoves();
     }

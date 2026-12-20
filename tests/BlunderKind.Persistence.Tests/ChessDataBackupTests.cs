@@ -18,8 +18,16 @@ public sealed class ChessDataBackupTests : IDisposable
         LocalProfile player = await original.CreateProfileAsync("Riley", cancellation);
         await original.SelectProfileAsync(player.Id, cancellation);
         await original.SaveProfileAvatarAsync(player.Id, new(ProfileAvatarKind.Imported, [1, 2, 3]), cancellation);
-        AppearanceSettings appearance = new("ivory-plum", "workshop") { GameplaySoundsMuted = true };
+        AppearanceSettings appearance = new("ivory-plum", "workshop")
+        {
+            GameplaySoundsMuted = true, ShowAttackHeatmap = true, ShowHangingPieces = true
+        };
         await original.SaveAppearanceAsync(appearance, cancellation);
+        RepertoireReview review = new("study-card", 2, DateTimeOffset.UtcNow.AddDays(6))
+        {
+            EaseFactor = 2.7, IntervalDays = 6, Attempts = 3, CorrectAttempts = 2
+        };
+        Assert.True(await original.SaveRepertoireReviewAsync(player.Id, review, null, cancellation));
         StockfishOpponent opponent = StockfishOpponent.All[0] with
         {
             Id = Guid.NewGuid().ToString("N"), Name = "Custom original", EstimatedElo = 0, PortraitId = "iona-flint",
@@ -48,6 +56,7 @@ public sealed class ChessDataBackupTests : IDisposable
         Assert.Equal(player.Id, profiles.Active.Id);
         Assert.Equal(new byte[] { 1, 2, 3 }, profiles.Active.Avatar?.Png);
         Assert.Equal(appearance, await otherDevice.ReadAppearanceAsync(cancellation));
+        Assert.Equal(review, Assert.Single(await otherDevice.ReadRepertoireReviewsAsync(player.Id, cancellation)));
         ChessGameSave restored = Assert.Single(await otherDevice.ReadUnfinishedAsync(player.Id, cancellation));
         Assert.Equal(game.Id, restored.Id);
         Assert.Equal(game.Moves, restored.Moves);
@@ -59,9 +68,13 @@ public sealed class ChessDataBackupTests : IDisposable
     }
 
     [Theory]
-    [InlineData("DROP TABLE local_rating_results; DROP TABLE lesson_progress; DROP TABLE custom_opponents; PRAGMA user_version = 12;")]
-    [InlineData("DROP TABLE local_rating_results; DROP TABLE custom_opponents; PRAGMA user_version = 13;")]
-    [InlineData("DROP TABLE local_rating_results; PRAGMA user_version = 14;")]
+    [InlineData("DROP TABLE repertoire_review_stats; DROP TABLE board_aids; DROP TABLE review_notes; DROP TABLE personal_puzzles; DROP TABLE local_rating_results; DROP TABLE lesson_progress; DROP TABLE custom_opponents; PRAGMA user_version = 12;")]
+    [InlineData("DROP TABLE repertoire_review_stats; DROP TABLE board_aids; DROP TABLE review_notes; DROP TABLE personal_puzzles; DROP TABLE local_rating_results; DROP TABLE custom_opponents; PRAGMA user_version = 13;")]
+    [InlineData("DROP TABLE repertoire_review_stats; DROP TABLE board_aids; DROP TABLE review_notes; DROP TABLE personal_puzzles; DROP TABLE local_rating_results; PRAGMA user_version = 14;")]
+    [InlineData("DROP TABLE repertoire_review_stats; DROP TABLE board_aids; DROP TABLE review_notes; DROP TABLE personal_puzzles; PRAGMA user_version = 16;")]
+    [InlineData("DROP TABLE repertoire_review_stats; DROP TABLE board_aids; DROP TABLE review_notes; PRAGMA user_version = 17;")]
+    [InlineData("DROP TABLE repertoire_review_stats; DROP TABLE board_aids; PRAGMA user_version = 18;")]
+    [InlineData("DROP TABLE repertoire_review_stats; PRAGMA user_version = 19;")]
     public async Task RestoreBackupAsync_PrePersonalitiesSnapshot_UpgradesAndPreservesProfiles(string downgrade)
     {
         CancellationToken cancellation = TestContext.Current.CancellationToken;
@@ -70,6 +83,8 @@ public sealed class ChessDataBackupTests : IDisposable
         SqliteChessGameStore otherDevice = new(FilePath("destination.db"));
         LocalProfile player = await original.CreateProfileAsync("Original player", cancellation);
         await original.SelectProfileAsync(player.Id, cancellation);
+        RepertoireReview legacySchedule = new("earlier-card", 3, DateTimeOffset.UtcNow.AddDays(7));
+        Assert.True(await original.SaveRepertoireReviewAsync(player.Id, legacySchedule, null, cancellation));
         await using (FileStream backup = File.Create(backupPath))
             await original.WriteBackupAsync(backup, cancellation);
 
@@ -83,6 +98,7 @@ public sealed class ChessDataBackupTests : IDisposable
 
         await using FileStream source = File.OpenRead(backupPath);
         await otherDevice.RestoreBackupAsync(source, cancellation);
+        Assert.Equal(legacySchedule, Assert.Single(await otherDevice.ReadRepertoireReviewsAsync(player.Id, cancellation)));
 
         Assert.Equal(player, (await otherDevice.ReadProfilesAsync(cancellation)).Active);
         Assert.Empty(await otherDevice.ReadLessonProgressAsync(player.Id, cancellation));
@@ -119,6 +135,10 @@ public sealed class ChessDataBackupTests : IDisposable
                 INSERT INTO local_rating_results SELECT sequence, game_id, opponent_elo, half_points, version FROM migrated_local_rating_results;
                 DROP TABLE migrated_local_rating_results;
                 UPDATE chess_saves SET data = json_remove(data, '$.Settings.RatedMatch.Pool');
+                DROP TABLE repertoire_review_stats;
+                DROP TABLE board_aids;
+                DROP TABLE review_notes;
+                DROP TABLE personal_puzzles;
                 PRAGMA user_version = 15;
                 """;
             command.ExecuteNonQuery();

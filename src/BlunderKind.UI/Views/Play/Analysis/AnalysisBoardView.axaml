@@ -93,6 +93,23 @@
                                    AutomationProperties.LiveSetting="Polite" AutomationProperties.AutomationId="study-save-status" />
                     </StackPanel>
                 </Border>
+                <Border x:Name="SparringSetup" Classes="panel" IsVisible="False">
+                    <StackPanel Spacing="8">
+                        <TextBlock Text="{local:Localized SparringSetupTitle}" FontFamily="Georgia, serif" FontSize="19" />
+                        <TextBox x:Name="SparringFen" PlaceholderText="{local:Localized SparringPasteFen}" MaxLength="160"
+                                 AutomationProperties.Name="{local:Localized SparringPasteFen}" AutomationProperties.AutomationId="sparring-fen" />
+                        <WrapPanel ItemSpacing="6" LineSpacing="6">
+                            <Button x:Name="LoadSparringFenButton" Classes="tool" Content="{local:Localized SparringLoadFen}"
+                                    AutomationProperties.AutomationId="sparring-load-fen" />
+                            <ComboBox x:Name="SparringPositionPicker" PlaceholderText="{local:Localized SparringPreset}"
+                                      AutomationProperties.Name="{local:Localized SparringPreset}" AutomationProperties.AutomationId="sparring-position" />
+                            <Button x:Name="LoadSparringPresetButton" Classes="tool" Content="{local:Localized SparringLoadPreset}"
+                                    AutomationProperties.AutomationId="sparring-load-preset" />
+                        </WrapPanel>
+                        <TextBlock x:Name="SparringStatus" TextWrapping="Wrap" Foreground="#F2C4AB"
+                                   AutomationProperties.LiveSetting="Polite" AutomationProperties.AutomationId="sparring-status" />
+                    </StackPanel>
+                </Border>
                 <Border Classes="panel">
                     <StackPanel Spacing="8">
                         <Button x:Name="EditStudyButton" Classes="tool" Content="{local:Localized EditPosition}"

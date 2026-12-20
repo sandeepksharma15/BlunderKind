@@ -213,6 +213,9 @@ public sealed partial class PlayView
 
     private void Board_PointerPressed(object? sender, PointerPressedEventArgs e)
     {
+        if (TryBeginCandidateArrow(e))
+            return;
+
         PieceInputMode input = CurrentPieceInput;
         if (input == PieceInputMode.ClickOrTap || (e.Pointer.Type == PointerType.Mouse
             && e.GetCurrentPoint(PlayScroll.Squares).Properties.PointerUpdateKind != PointerUpdateKind.LeftButtonPressed))
@@ -222,7 +225,7 @@ public sealed partial class PlayView
 
         Point position = e.GetPosition(PlayScroll.Squares);
         int index = SquareAt(position);
-        if (_dragPointer is not null || index < 0 || !Model.CanStartDrag(SquareName(index)))
+        if (_dragPointer is not null || _candidateArrowPointer is not null || index < 0 || !Model.CanStartDrag(SquareName(index)))
         {
             if (input == PieceInputMode.DragOnly)
                 e.Handled = true;
@@ -241,6 +244,9 @@ public sealed partial class PlayView
 
     private void Board_PointerMoved(object? sender, PointerEventArgs e)
     {
+        if (TryPreviewCandidateArrow(e))
+            return;
+
         if (_dragPointer != e.Pointer)
             return;
 
@@ -266,6 +272,9 @@ public sealed partial class PlayView
 
     private void Board_PointerReleased(object? sender, PointerReleasedEventArgs e)
     {
+        if (TryFinishCandidateArrow(e))
+            return;
+
         if (_dragPointer != e.Pointer)
             return;
 
@@ -295,6 +304,9 @@ public sealed partial class PlayView
 
     private void Board_PointerCaptureLost(object? sender, PointerCaptureLostEventArgs e)
     {
+        if (_candidateArrowPointer == e.Pointer)
+            ClearCandidateDrag();
+
         if (_dragPointer != e.Pointer)
             return;
 
